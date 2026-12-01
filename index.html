@@ -1151,12 +1151,25 @@ const WORDS = [
     return sentence.replace(re, '_____');
   }
 
-  function distractors(target, n, pool) {
-    const others = pool.filter(function (w) { return w.id !== target.id; });
+  function norm(x) { return String(x).toLowerCase().replace(/[^a-z ]/g, ' ').replace(/\s+/g, ' ').trim(); }
+  function relatedSet(w) {
+    const set = {};
+    set[norm(w.w)] = 1;
+    (w.syn || []).forEach(function (x) { set[norm(x)] = 1; });
+    return set;
+  }
+  function related(a, b) {
+    const sa = relatedSet(a), sb = relatedSet(b);
+    return Object.keys(sa).some(function (k) { return sb[k]; });
+  }
+
+  function distractors(target, n, pool, extra) {
+    const others = pool.filter(function (w) { return w.id !== target.id && !related(w, target); });
     const out = [], used = {};
     const sh = shuffle(others);
     for (let i = 0; i < sh.length && out.length < n; i++) {
       const cand = sh[i];
+      if (extra && extra.some(function (e) { return relatedSet(cand)[norm(e)]; })) continue;
       if (used[cand.w] || used[cand.def]) continue;
       used[cand.w] = 1; used[cand.def] = 1;
       out.push(cand);
@@ -1167,7 +1180,7 @@ const WORDS = [
   function makeQuestion(word, type, pool) {
     const options = [];
     let prompt = '', tag = 'Meaning', answer = '';
-    const ds = distractors(word, 3, pool);
+    let ds = distractors(word, 3, pool);
 
     if (type === 'word') {
       tag = 'Pick the word';
@@ -1185,6 +1198,9 @@ const WORDS = [
       ds.forEach(function (d) { options.push({ text: d.w, ok: false }); });
     } else if (type === 'syn' && word.syn.length) {
       const s = word.syn[Math.floor(Math.random() * word.syn.length)];
+      const sds = distractors(word, 3, pool, [s]);
+      if (sds.length < 3) return makeQuestion(word, 'def', pool);
+      ds = sds;
       tag = 'Synonym';
       prompt = 'Which word is closest in meaning to “' + esc(s) + '”?';
       answer = word.w;
