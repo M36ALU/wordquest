@@ -1,0 +1,1523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>WordQuest | English Vocab Game</title>
+<meta name="description" content="A word game built from the English worksheets: types of women, personality adjectives and types of men. Study, quiz, spell, match and take the 30-question test.">
+<meta name="theme-color" content="#101827">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎯</text></svg>">
+<style>
+:root{
+  --bg:#0c1322; --bg2:#131d33; --panel:#18233c; --panel2:#1f2c49;
+  --line:rgba(255,255,255,.09); --text:#eef2fb; --dim:#9aa8c4;
+  --pink:#ff6b9d; --teal:#3ddbaa; --amber:#ffb84d; --blue:#6aa8ff; --violet:#a78bfa;
+  --good:#2ecc71; --bad:#ff5d6c;
+  --r:20px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;
+  background:radial-gradient(1200px 600px at 50% -10%,#1b2743 0%,var(--bg) 55%) fixed,var(--bg);
+  color:var(--text);min-height:100vh;line-height:1.45;
+  padding:0 0 env(safe-area-inset-bottom);
+  overscroll-behavior-y:contain;
+}
+.wrap{max-width:680px;margin:0 auto;padding:0 16px 40px}
+header.top{position:sticky;top:0;z-index:30;backdrop-filter:blur(12px);
+  background:linear-gradient(180deg,rgba(12,19,34,.96),rgba(12,19,34,.72));border-bottom:1px solid var(--line)}
+.top-in{max-width:680px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:10px 16px}
+.brand{display:flex;align-items:center;gap:8px;font-weight:800;letter-spacing:.3px;font-size:17px;cursor:pointer;user-select:none}
+.brand .dot{width:10px;height:10px;border-radius:50%;background:linear-gradient(135deg,var(--pink),var(--amber));box-shadow:0 0 12px var(--pink)}
+.spacer{flex:1}
+.chip{display:flex;align-items:center;gap:5px;background:var(--panel);border:1px solid var(--line);
+  padding:5px 10px;border-radius:999px;font-size:12.5px;font-weight:700;color:var(--dim)}
+.chip b{color:var(--text)}
+h1{font-size:26px;line-height:1.2;margin:18px 0 6px;letter-spacing:-.4px}
+h2{font-size:19px;margin:26px 0 12px;letter-spacing:-.2px}
+p.sub{color:var(--dim);margin:0 0 18px;font-size:14.5px}
+.screen{display:none;animation:fade .25s ease}
+.screen.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+.btn{appearance:none;border:0;border-radius:16px;padding:14px 18px;font-size:15.5px;font-weight:800;
+  color:#0b1220;background:var(--teal);box-shadow:0 4px 0 #22936f;cursor:pointer;
+  transition:transform .06s ease,box-shadow .06s ease;width:100%;font-family:inherit}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #22936f}
+.btn.alt{background:var(--panel2);color:var(--text);box-shadow:0 4px 0 #0d1526}
+.btn.alt:active{box-shadow:0 1px 0 #0d1526}
+.btn.ghost{background:transparent;color:var(--dim);box-shadow:none;border:1px solid var(--line)}
+.btn.ghost:active{transform:none}
+.btn.sm{padding:10px 12px;font-size:13.5px;border-radius:13px;width:auto}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row .btn{width:auto;flex:1;min-width:120px}
+
+.deck{background:linear-gradient(160deg,var(--panel2),var(--panel));border:1px solid var(--line);
+  border-radius:var(--r);padding:16px;margin-bottom:14px;position:relative;overflow:hidden}
+.deck:before{content:"";position:absolute;inset:0 auto 0 0;width:5px;background:var(--c,var(--pink))}
+.deck-head{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.deck-emoji{font-size:26px;width:44px;height:44px;display:grid;place-items:center;border-radius:14px;
+  background:rgba(255,255,255,.06);border:1px solid var(--line)}
+.deck-name{font-weight:800;font-size:16.5px}
+.deck-meta{color:var(--dim);font-size:12.5px;margin-top:2px}
+.bar{height:9px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;margin:10px 0 4px}
+.bar > i{display:block;height:100%;width:0;border-radius:99px;background:var(--c,var(--teal));transition:width .5s ease}
+.deck .row{margin-top:12px}
+.deck .row .btn{padding:11px 10px;font-size:13.5px}
+
+.testcard{background:linear-gradient(150deg,#2a1b3d,#1a2340);border:1px solid rgba(167,139,250,.35);
+  border-radius:var(--r);padding:18px;margin:6px 0 18px;box-shadow:0 0 30px rgba(167,139,250,.12)}
+.testcard h3{margin:0 0 4px;font-size:18px}
+.testcard p{margin:0 0 14px;color:var(--dim);font-size:13.5px}
+
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0 4px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px;text-align:center}
+.stat b{display:block;font-size:20px;line-height:1.2}
+.stat span{font-size:11.5px;color:var(--dim);text-transform:uppercase;letter-spacing:.6px}
+
+/* quiz */
+.qtop{display:flex;align-items:center;gap:10px;margin:16px 0 10px}
+.qtop .bar{flex:1;margin:0}
+.qcount{font-size:13px;color:var(--dim);font-weight:700;min-width:42px;text-align:right}
+.qcard{background:linear-gradient(160deg,var(--panel2),var(--panel));border:1px solid var(--line);
+  border-radius:var(--r);padding:20px;margin-bottom:16px}
+.qtag{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;
+  color:#0b1220;background:var(--amber);padding:4px 9px;border-radius:999px;margin-bottom:12px}
+.qtext{font-size:19px;font-weight:750;line-height:1.35}
+.qtext em{font-style:normal;color:var(--amber)}
+.opts{display:grid;gap:10px}
+.opt{display:flex;align-items:center;gap:12px;text-align:left;background:var(--panel);color:var(--text);
+  border:1.5px solid var(--line);border-radius:15px;padding:13px 14px;font-size:15px;font-weight:600;
+  cursor:pointer;font-family:inherit;box-shadow:0 3px 0 #0b1220;transition:transform .06s,background .15s}
+.opt:active{transform:translateY(2px);box-shadow:0 1px 0 #0b1220}
+.opt .key{width:26px;height:26px;flex:0 0 26px;border-radius:9px;display:grid;place-items:center;
+  background:rgba(255,255,255,.08);font-size:12.5px;font-weight:800;color:var(--dim)}
+.opt.correct{border-color:var(--good);background:rgba(46,204,113,.14)}
+.opt.correct .key{background:var(--good);color:#08150d}
+.opt.wrong{border-color:var(--bad);background:rgba(255,93,108,.14)}
+.opt.wrong .key{background:var(--bad);color:#200}
+.opt[disabled]{cursor:default}
+.feedback{margin-top:14px;border-radius:15px;padding:13px 14px;font-size:14px;display:none}
+.feedback.on{display:block;animation:fade .2s}
+.feedback.ok{background:rgba(46,204,113,.12);border:1px solid rgba(46,204,113,.4)}
+.feedback.no{background:rgba(255,93,108,.1);border:1px solid rgba(255,93,108,.4)}
+.feedback b{color:#fff}
+.feedback .ex{color:var(--dim);margin-top:6px;font-style:italic}
+
+/* result */
+.result{text-align:center;padding:26px 18px;background:linear-gradient(160deg,var(--panel2),var(--panel));
+  border:1px solid var(--line);border-radius:26px;margin-top:20px}
+.result .big{font-size:52px;line-height:1;margin-bottom:8px}
+.result h2{margin:0 0 4px}
+.result .score{font-size:34px;font-weight:850;letter-spacing:-1px}
+.result .score small{font-size:16px;color:var(--dim);font-weight:700}
+.result .meta{color:var(--dim);font-size:14px;margin:8px 0 18px}
+.badges{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:6px 0 18px}
+.badge{background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:999px;padding:7px 12px;font-size:12.5px;font-weight:700}
+
+/* flashcards */
+.fc{perspective:1200px;margin:18px 0 16px}
+.fc-inner{position:relative;transform-style:preserve-3d;transition:transform .5s cubic-bezier(.4,.2,.2,1);min-height:290px}
+.fc.flip .fc-inner{transform:rotateY(180deg)}
+.fc-face{position:absolute;inset:0;backface-visibility:hidden;border-radius:24px;padding:24px;
+  display:flex;flex-direction:column;justify-content:center;border:1px solid var(--line);
+  background:linear-gradient(160deg,var(--panel2),var(--panel));box-shadow:0 14px 40px rgba(0,0,0,.35)}
+.fc-back{transform:rotateY(180deg);justify-content:flex-start;gap:10px;overflow:auto}
+.fc-word{font-size:34px;font-weight:850;letter-spacing:-.6px;text-align:center;line-height:1.15}
+.fc-pos{text-align:center;color:var(--dim);font-size:13px;margin-top:8px;text-transform:lowercase}
+.fc-hint{position:absolute;bottom:14px;left:0;right:0;text-align:center;color:var(--dim);font-size:12px}
+.fc-back .lbl{font-size:11px;letter-spacing:.9px;text-transform:uppercase;color:var(--dim);font-weight:800}
+.fc-back .def{font-size:17px;font-weight:650;margin:2px 0 6px}
+.fc-back .syn{color:var(--blue);font-size:14.5px}
+.fc-back .ex{font-size:14.5px;color:#cfd8ea;font-style:italic;margin-top:2px}
+.spk{background:rgba(255,255,255,.08);border:1px solid var(--line);color:var(--text);border-radius:12px;
+  padding:8px 12px;font-size:14px;cursor:pointer;font-family:inherit;font-weight:700}
+
+/* match */
+.matchgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.mtile{background:var(--panel);border:1.5px solid var(--line);border-radius:15px;padding:12px;font-size:13.5px;
+  font-weight:650;color:var(--text);cursor:pointer;min-height:74px;display:flex;align-items:center;
+  justify-content:center;text-align:center;font-family:inherit;transition:all .18s;line-height:1.3}
+.mtile.sel{border-color:var(--blue);background:rgba(106,168,255,.16)}
+.mtile.done{opacity:.25;pointer-events:none;transform:scale(.96)}
+.mtile.shake{animation:shake .3s}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.mtile.word{font-weight:800;font-size:15px}
+
+/* word list */
+.search{width:100%;background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:14px;
+  padding:13px 15px;font-size:15px;font-family:inherit;margin-bottom:12px}
+.search::placeholder{color:#6f7d99}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.chipf{background:var(--panel);border:1px solid var(--line);color:var(--dim);border-radius:999px;
+  padding:8px 13px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit}
+.chipf.on{background:var(--text);color:#0b1220;border-color:var(--text)}
+.wcard{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 15px;margin-bottom:10px}
+.wcard .w{display:flex;align-items:center;gap:8px;font-weight:850;font-size:17px}
+.wcard .pos{font-size:11.5px;color:var(--dim);font-weight:700;text-transform:lowercase}
+.wcard .d{font-size:14px;margin:6px 0 6px;color:#dbe4f5}
+.wcard .s{font-size:13px;color:var(--blue)}
+.wcard .e{font-size:13px;color:var(--dim);font-style:italic;margin-top:6px}
+.wcard .mastery{display:flex;gap:4px;margin-left:auto}
+.pip{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.16)}
+.pip.on{background:var(--teal)}
+.empty{color:var(--dim);text-align:center;padding:30px 0;font-size:14px}
+.foot{text-align:center;color:#5d6a85;font-size:11.5px;margin-top:26px;line-height:1.6}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);opacity:0;background:var(--panel2);
+  border:1px solid var(--line);color:var(--text);padding:11px 16px;border-radius:999px;font-size:13.5px;
+  font-weight:700;pointer-events:none;transition:all .25s;z-index:60;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@media (max-width:380px){ .qtext{font-size:17px} .fc-word{font-size:28px} }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <div class="brand" onclick="go('home')"><span class="dot"></span>WordQuest</div>
+    <div class="spacer"></div>
+    <div class="chip">🔥 <b id="h-streak">0</b></div>
+    <div class="chip">⚡ <b id="h-xp">0</b> XP</div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <!-- HOME -->
+  <section id="s-home" class="screen on">
+    <h1>Beat the word game 🎯</h1>
+    <p class="sub">Every word from your three worksheets: types of women, personality adjectives, types of men. Study a deck, then win it.</p>
+
+    <div class="stats">
+      <div class="stat"><b id="st-mastered">0</b><span>Mastered</span></div>
+      <div class="stat"><b id="st-level">1</b><span>Level</span></div>
+      <div class="stat"><b id="st-best">0%</b><span>Best test</span></div>
+    </div>
+
+    <div id="decks"></div>
+
+    <div class="testcard">
+      <h3>📝 The 30-question test</h3>
+      <p>30 multiple-choice questions on all the words, mixed. Find out what actually stuck.</p>
+      <button class="btn" style="background:var(--violet);box-shadow:0 4px 0 #6d4fd0;color:#fff" onclick="startTest()">Start the test</button>
+    </div>
+
+    <div class="row">
+      <button class="btn alt" onclick="openList()">📖 Word list</button>
+      <button class="btn alt" onclick="resetProgress()">♻️ Reset progress</button>
+    </div>
+    <div class="foot">Built from your worksheets · progress saved on this device</div>
+  </section>
+
+  <!-- QUIZ / TEST -->
+  <section id="s-quiz" class="screen">
+    <div class="qtop">
+      <button class="btn ghost sm" onclick="quitRound()">✕</button>
+      <div class="bar"><i id="q-progress"></i></div>
+      <div class="qcount" id="q-count">1/10</div>
+    </div>
+    <div id="q-body"></div>
+  </section>
+
+  <!-- RESULT -->
+  <section id="s-result" class="screen"><div id="r-body"></div></section>
+
+  <!-- FLASHCARDS -->
+  <section id="s-flash" class="screen">
+    <div class="qtop">
+      <button class="btn ghost sm" onclick="go('home')">✕</button>
+      <div class="bar"><i id="f-progress"></i></div>
+      <div class="qcount" id="f-count">1/10</div>
+    </div>
+    <div class="fc" id="fc" onclick="flipCard()">
+      <div class="fc-inner">
+        <div class="fc-face" id="fc-front"></div>
+        <div class="fc-face fc-back" id="fc-back"></div>
+      </div>
+    </div>
+    <div class="row">
+      <button class="btn alt" onclick="cardKnow(false)">Again 🔁</button>
+      <button class="btn" onclick="cardKnow(true)">Got it ✓</button>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <button class="btn ghost" onclick="speakCurrent()">🔊 Say the word</button>
+    </div>
+  </section>
+
+  <!-- MATCH -->
+  <section id="s-match" class="screen">
+    <div class="qtop">
+      <button class="btn ghost sm" onclick="go('home')">✕</button>
+      <div class="bar"><i id="m-progress"></i></div>
+      <div class="qcount" id="m-count">0/6</div>
+    </div>
+    <p class="sub" style="margin-top:8px">Tap a word, then its meaning.</p>
+    <div class="matchgrid" id="mgrid"></div>
+  </section>
+
+  <!-- WORD LIST -->
+  <section id="s-list" class="screen">
+    <div class="qtop"><button class="btn ghost sm" onclick="go('home')">✕</button><div class="spacer"></div></div>
+    <h2 style="margin-top:6px">Word list</h2>
+    <input class="search" id="q-search" placeholder="Search a word or a meaning…" oninput="renderList()">
+    <div class="chips" id="filters"></div>
+    <div id="wlist"></div>
+  </section>
+
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const WORDS = [
+{
+"w": "selfless",
+"pos": "adj.",
+"deck": 1,
+"def": "Putting other people's needs before your own.",
+"syn": [
+"unselfish",
+"generous",
+"caring"
+],
+"ex": "She is so selfless that she gave her last sandwich to the kid next door."
+},
+{
+"w": "housewife",
+"pos": "n.",
+"deck": 1,
+"def": "A woman who runs the home instead of having a paid job.",
+"syn": [
+"homemaker",
+"stay-at-home wife"
+],
+"ex": "Her mother was a housewife who managed the whole house on her own."
+},
+{
+"w": "trust issues",
+"pos": "phrase",
+"deck": 1,
+"phrase": true,
+"def": "A hard time believing that people are honest with you.",
+"syn": [
+"suspicion",
+"distrust"
+],
+"ex": "After that betrayal, he has serious trust issues."
+},
+{
+"w": "suspicious",
+"pos": "adj.",
+"deck": 1,
+"def": "Feeling that something is wrong or that someone is hiding something.",
+"syn": [
+"distrustful",
+"wary",
+"doubtful"
+],
+"ex": "She got suspicious when he turned his phone screen away."
+},
+{
+"w": "jealous",
+"pos": "adj.",
+"deck": 1,
+"def": "Unhappy because someone has something you want, or afraid of losing someone's attention.",
+"syn": [
+"envious",
+"possessive"
+],
+"ex": "He gets jealous every time she talks to her old classmates."
+},
+{
+"w": "intrusive",
+"pos": "adj.",
+"deck": 1,
+"def": "Getting into other people's private business without being asked.",
+"syn": [
+"nosy",
+"prying",
+"meddlesome"
+],
+"ex": "Asking how much I earn is an intrusive question."
+},
+{
+"w": "snoop",
+"pos": "v.",
+"deck": 1,
+"def": "To secretly look around in someone's things or messages.",
+"syn": [
+"pry",
+"poke around",
+"spy"
+],
+"ex": "Don't snoop through my bag; just ask me for the charger."
+},
+{
+"w": "have the guts to",
+"pos": "phrase",
+"deck": 1,
+"phrase": true,
+"def": "To be brave enough to do something difficult or scary.",
+"syn": [
+"have the nerve to",
+"dare to"
+],
+"ex": "She had the guts to tell the manager he was wrong."
+},
+{
+"w": "befriend",
+"pos": "v.",
+"deck": 1,
+"def": "To become a friend to someone.",
+"syn": [
+"make friends with",
+"get close to"
+],
+"ex": "He befriended the new student so she would not eat lunch alone."
+},
+{
+"w": "know what you are up to",
+"pos": "phrase",
+"deck": 1,
+"phrase": true,
+"def": "To know what someone is really doing, often something secret.",
+"syn": [
+"be aware of",
+"catch on to"
+],
+"ex": "My mother always knows what I am up to before I say a word."
+},
+{
+"w": "demanding",
+"pos": "adj.",
+"deck": 1,
+"def": "Asking for a lot of attention, time or effort.",
+"syn": [
+"exacting",
+"hard to please",
+"tough"
+],
+"ex": "A demanding boss expects answers at midnight."
+},
+{
+"w": "spoiled",
+"pos": "adj.",
+"deck": 2,
+"def": "Given everything you want as a child, so you expect it always.",
+"syn": [
+"pampered",
+"overindulged",
+"bratty"
+],
+"ex": "Her little brother is so spoiled that he screams when he does not get dessert."
+},
+{
+"w": "daddy's girl",
+"pos": "phrase",
+"deck": 1,
+"phrase": true,
+"def": "A daughter who is spoiled by her father.",
+"syn": [
+"pampered daughter",
+"father's favourite"
+],
+"ex": "She is a total daddy's girl; he still pays for everything."
+},
+{
+"w": "handed on a silver platter",
+"pos": "phrase",
+"deck": 1,
+"phrase": true,
+"def": "Given to someone easily, with no effort at all.",
+"syn": [
+"handed on a plate",
+"given for free"
+],
+"ex": "That job was not handed to him on a silver platter; he applied three times."
+},
+{
+"w": "get along with",
+"pos": "phrase",
+"deck": 1,
+"phrase": true,
+"def": "To have a good, friendly relationship with someone.",
+"syn": [
+"click with",
+"be on good terms with"
+],
+"ex": "I get along with my cousins, even though we are nothing alike."
+},
+{
+"w": "bother",
+"pos": "v.",
+"deck": 1,
+"def": "To annoy or trouble someone.",
+"syn": [
+"annoy",
+"bug",
+"pester"
+],
+"ex": "He will not bother you; he just sits and reads."
+},
+{
+"w": "emotional",
+"pos": "adj.",
+"deck": 1,
+"def": "Showing feelings strongly and easily.",
+"syn": [
+"sensitive",
+"sentimental",
+"tearful"
+],
+"ex": "She gets emotional every time she watches that film."
+},
+{
+"w": "involved",
+"pos": "adj.",
+"deck": 1,
+"def": "Taking part in something and giving it your attention.",
+"syn": [
+"engaged",
+"active",
+"part of"
+],
+"ex": "She wants to be involved in every step of her children's lives."
+},
+{
+"w": "soft",
+"pos": "adj.",
+"deck": 1,
+"def": "Easily hurt or upset; gentle rather than strong.",
+"syn": [
+"gentle",
+"tender",
+"delicate"
+],
+"ex": "He is too soft to say no to anyone who asks for help."
+},
+{
+"w": "resourceful",
+"pos": "adj.",
+"deck": 2,
+"def": "Good at finding clever ways to solve problems.",
+"syn": [
+"artful",
+"ingenious",
+"inventive"
+],
+"ex": "She is resourceful: when the Wi-Fi died, she finished the project from her phone."
+},
+{
+"w": "reckless",
+"pos": "adj.",
+"deck": 2,
+"def": "Acting without thinking about the risks.",
+"syn": [
+"careless",
+"rash",
+"irresponsible"
+],
+"ex": "Driving that fast on a rainy night was reckless."
+},
+{
+"w": "rational",
+"pos": "adj.",
+"deck": 2,
+"def": "Based on clear thinking and logic, not on feelings.",
+"syn": [
+"logical",
+"sensible",
+"reasonable"
+],
+"ex": "Try to make a rational decision once the anger wears off."
+},
+{
+"w": "reliable",
+"pos": "adj.",
+"deck": 2,
+"def": "Someone you can trust to do what they promise.",
+"syn": [
+"trusted",
+"dependable",
+"trustworthy"
+],
+"ex": "He is the most reliable teammate I have ever had; he never misses a deadline."
+},
+{
+"w": "realistic",
+"pos": "adj.",
+"deck": 2,
+"def": "Seeing things as they really are and knowing what is possible.",
+"syn": [
+"sensible",
+"practical",
+"down-to-earth"
+],
+"ex": "Be realistic: you cannot memorise 500 words the night before the exam."
+},
+{
+"w": "energetic",
+"pos": "adj.",
+"deck": 2,
+"def": "Full of energy and activity.",
+"syn": [
+"active",
+"lively",
+"dynamic"
+],
+"ex": "Our energetic teacher turns every lesson into a game."
+},
+{
+"w": "judgemental",
+"pos": "adj.",
+"deck": 2,
+"def": "Quick to criticise or form a bad opinion of other people.",
+"syn": [
+"critical",
+"disapproving",
+"fault-finding"
+],
+"ex": "Don't be judgemental; you don't know what he is going through."
+},
+{
+"w": "argumentative",
+"pos": "adj.",
+"deck": 2,
+"def": "Loving to argue and disagree with people.",
+"syn": [
+"polemic",
+"combative",
+"quarrelsome"
+],
+"ex": "He gets argumentative whenever politics comes up at dinner."
+},
+{
+"w": "easygoing",
+"pos": "adj.",
+"deck": 2,
+"def": "Relaxed and not easily upset by things.",
+"syn": [
+"flexible",
+"laid-back",
+"calm"
+],
+"ex": "My easygoing roommate never minds if I come home late."
+},
+{
+"w": "outgoing",
+"pos": "adj.",
+"deck": 2,
+"def": "Friendly and happy to meet and talk to new people.",
+"syn": [
+"sociable",
+"extroverted",
+"talkative"
+],
+"ex": "She is outgoing, so she made ten friends on her first day."
+},
+{
+"w": "punctual",
+"pos": "adj.",
+"deck": 2,
+"def": "Always arriving or finishing exactly on time.",
+"syn": [
+"on time",
+"prompt",
+"timely"
+],
+"ex": "Be punctual tomorrow; the interview starts at nine sharp."
+},
+{
+"w": "cooperative",
+"pos": "adj.",
+"deck": 2,
+"def": "Willing to work with others and to help.",
+"syn": [
+"helpful",
+"collaborative",
+"accommodating"
+],
+"ex": "The kids were cooperative, so we finished the cleanup in ten minutes."
+},
+{
+"w": "frank",
+"pos": "adj.",
+"deck": 2,
+"def": "Saying exactly what you think, honestly and directly.",
+"syn": [
+"open",
+"direct",
+"candid"
+],
+"ex": "To be frank, that haircut does not suit you."
+},
+{
+"w": "humble",
+"pos": "adj.",
+"deck": 2,
+"def": "Not talking proudly about your own success.",
+"syn": [
+"modest",
+"unassuming",
+"down-to-earth"
+],
+"ex": "He is a brilliant player but so humble that he never mentions his trophies."
+},
+{
+"w": "persistent",
+"pos": "adj.",
+"deck": 2,
+"def": "Continuing to try and refusing to give up.",
+"syn": [
+"determined",
+"tenacious",
+"stick to the goal"
+],
+"ex": "Be persistent: send one more application, one more time."
+},
+{
+"w": "sympathetic",
+"pos": "adj.",
+"deck": 2,
+"def": "Showing that you understand and care about someone's problem.",
+"syn": [
+"understanding",
+"compassionate",
+"to feel for people"
+],
+"ex": "The doctor was sympathetic and explained everything slowly."
+},
+{
+"w": "ambitious",
+"pos": "adj.",
+"deck": 2,
+"def": "Wanting to achieve big things in life.",
+"syn": [
+"driven",
+"aspiring",
+"aim high"
+],
+"ex": "She is ambitious: by 25 she wants to run her own studio."
+},
+{
+"w": "discreet",
+"pos": "adj.",
+"deck": 2,
+"def": "Careful about what you say and able to keep a secret.",
+"syn": [
+"tactful",
+"careful in one's speech",
+"cautious"
+],
+"ex": "You can tell him anything; he is very discreet."
+},
+{
+"w": "cocky",
+"pos": "adj.",
+"deck": 2,
+"def": "Too confident in a way that annoys people.",
+"syn": [
+"arrogant",
+"smug",
+"overconfident"
+],
+"ex": "He was cocky before the match and lost in straight sets."
+},
+{
+"w": "catty",
+"pos": "adj.",
+"deck": 2,
+"def": "Saying unkind, spiteful things about other people.",
+"syn": [
+"malicious",
+"spiteful",
+"snide"
+],
+"ex": "The group chat turned catty the moment she left."
+},
+{
+"w": "childish",
+"pos": "adj.",
+"deck": 2,
+"def": "Behaving in a silly way, like a child.",
+"syn": [
+"immature",
+"infantile",
+"silly"
+],
+"ex": "Hiding my phone as a joke is childish."
+},
+{
+"w": "deceitful",
+"pos": "adj.",
+"deck": 2,
+"def": "Lying or tricking people to get what you want.",
+"syn": [
+"tricky",
+"dishonest",
+"deceptive"
+],
+"ex": "A deceitful friend is worse than an honest enemy."
+},
+{
+"w": "resentful",
+"pos": "adj.",
+"deck": 2,
+"def": "Still angry and upset about something unfair that happened.",
+"syn": [
+"upset",
+"bitter",
+"grudging"
+],
+"ex": "He stayed resentful for weeks after losing that promotion."
+},
+{
+"w": "self-centered",
+"pos": "adj.",
+"deck": 3,
+"def": "Thinking mostly about yourself and your own needs.",
+"syn": [
+"selfish",
+"egotistical",
+"self-absorbed"
+],
+"ex": "He is so self-centered that he talks about himself for an hour straight."
+},
+{
+"w": "arrogance",
+"pos": "n.",
+"deck": 3,
+"def": "Too much pride; acting as if you are better than everyone.",
+"syn": [
+"conceit",
+"pride",
+"cockiness"
+],
+"ex": "His arrogance made it impossible to correct him."
+},
+{
+"w": "criticism",
+"pos": "n.",
+"deck": 3,
+"def": "Saying what is wrong with something or someone.",
+"syn": [
+"fault-finding",
+"judgement",
+"critique"
+],
+"ex": "Take the criticism, fix the code and move on."
+},
+{
+"w": "brilliant",
+"pos": "adj.",
+"deck": 3,
+"def": "Extremely clever, or extremely good.",
+"syn": [
+"genius",
+"outstanding",
+"bright"
+],
+"ex": "That is a brilliant idea; why didn't we think of it?"
+},
+{
+"w": "laid back",
+"pos": "adj.",
+"deck": 3,
+"def": "Relaxed and not easily stressed or worried.",
+"syn": [
+"relaxed",
+"easygoing",
+"chill"
+],
+"ex": "He is laid back about exams; he just goes to bed early."
+},
+{
+"w": "focused",
+"pos": "adj.",
+"deck": 3,
+"def": "Giving all your attention to one thing.",
+"syn": [
+"concentrated",
+"determined",
+"zeroed in"
+],
+"ex": "Stay focused for 25 minutes, then take a break."
+},
+{
+"w": "intellectual",
+"pos": "adj.",
+"deck": 3,
+"def": "Connected with serious thinking and ideas.",
+"syn": [
+"cerebral",
+"scholarly",
+"thoughtful"
+],
+"ex": "Their conversation was intellectual, all books and philosophy."
+},
+{
+"w": "dreamy",
+"pos": "adj.",
+"deck": 3,
+"def": "So attractive that you lose yourself thinking about them.",
+"syn": [
+"enchanting",
+"charming",
+"mesmerising"
+],
+"ex": "Everyone thought he was dreamy, but he never noticed."
+},
+{
+"w": "bold",
+"pos": "adj.",
+"deck": 3,
+"def": "Brave and confident, not afraid to take risks.",
+"syn": [
+"daring",
+"fearless",
+"courageous"
+],
+"ex": "It was a bold move to quit and start his own business."
+},
+{
+"w": "tough",
+"pos": "adj.",
+"deck": 3,
+"def": "Strong and able to deal with hard situations.",
+"syn": [
+"strong",
+"resilient",
+"hardy"
+],
+"ex": "She is tough; she lost the final and trained the next morning."
+},
+{
+"w": "low self-esteem",
+"pos": "phrase",
+"deck": 3,
+"phrase": true,
+"def": "Thinking badly of yourself and your own abilities.",
+"syn": [
+"self-doubt",
+"insecurity"
+],
+"ex": "His low self-esteem made him apologise for every sentence."
+},
+{
+"w": "self-confidence",
+"pos": "n.",
+"deck": 3,
+"def": "Belief in your own abilities.",
+"syn": [
+"self-assurance",
+"poise",
+"belief in yourself"
+],
+"ex": "Speaking in front of the class gave her real self-confidence."
+},
+{
+"w": "express",
+"pos": "v.",
+"deck": 3,
+"def": "To say or show what you think or feel.",
+"syn": [
+"voice",
+"state",
+"put into words"
+],
+"ex": "He cannot express his opinion when his father is in the room."
+},
+{
+"w": "argue",
+"pos": "v.",
+"deck": 3,
+"def": "To give reasons for or against something, often in a disagreement.",
+"syn": [
+"debate",
+"dispute",
+"quarrel"
+],
+"ex": "They argued for an hour about the best football team."
+},
+{
+"w": "exaggerate",
+"pos": "v.",
+"deck": 3,
+"def": "To make something seem bigger or worse than it really is.",
+"syn": [
+"overstate",
+"blow up",
+"dramatise"
+],
+"ex": "Don't exaggerate; it was a scratch, not a broken arm."
+},
+{
+"w": "crisis",
+"pos": "n.",
+"deck": 3,
+"def": "A very serious problem or emergency.",
+"syn": [
+"emergency",
+"disaster",
+"catastrophe"
+],
+"ex": "One missing charger and he acts like it is a national crisis."
+},
+{
+"w": "non-issue",
+"pos": "n.",
+"deck": 3,
+"def": "Something that does not matter at all.",
+"syn": [
+"triviality",
+"nothing",
+"no problem"
+],
+"ex": "The delay was a non-issue; nobody even noticed."
+},
+{
+"w": "compulsive need",
+"pos": "phrase",
+"deck": 3,
+"phrase": true,
+"def": "A strong urge you cannot control.",
+"syn": [
+"irresistible urge",
+"obsession"
+],
+"ex": "He has a compulsive need to correct everyone's grammar."
+},
+{
+"w": "center of attention",
+"pos": "phrase",
+"deck": 3,
+"phrase": true,
+"def": "The person everyone is looking at and listening to.",
+"syn": [
+"spotlight",
+"focus"
+],
+"ex": "At every party, she makes herself the center of attention."
+},
+{
+"w": "blame",
+"pos": "v.",
+"deck": 3,
+"def": "To say that someone or something else caused a problem.",
+"syn": [
+"accuse",
+"hold responsible",
+"point the finger at"
+],
+"ex": "He blames the traffic for everything, even his own lateness."
+}
+];
+/* WordQuest — vocabulary game built from Mohamed's English worksheets. */
+(function () {
+  'use strict';
+
+  const DECKS = [
+    { id: 1, name: 'Types of Women', emoji: '👩', c: '#ff6b9d' },
+    { id: 2, name: 'Personality Adjectives', emoji: '⭐', c: '#3ddbaa' },
+    { id: 3, name: 'Types of Men', emoji: '👨', c: '#ffb84d' }
+  ];
+  const KEY = 'wordquest.v1';
+  const MASTER = 3;
+
+  WORDS.forEach(function (w, i) { w.id = i; });
+
+  const BADGES = {
+    'first-round': '🎬 First round done',
+    'perfect': '💯 Perfect 10',
+    'combo10': '🔥 10 in a row',
+    'matcher': '🧩 Match master',
+    'test-pass': '🏅 24+ on the test',
+    'half-mastered': '📚 Half the words mastered',
+    'all-mastered': '👑 Every word mastered'
+  };
+
+  /* ---------- state ---------- */
+  const DEFAULT = { xp: 0, mastery: {}, days: [], badges: [], bestTest: 0, answered: 0, correct: 0 };
+  let st;
+  try { st = Object.assign({}, DEFAULT, JSON.parse(localStorage.getItem(KEY) || '{}')); }
+  catch (e) { st = Object.assign({}, DEFAULT); }
+  if (!st.mastery) st.mastery = {};
+  if (!st.days) st.days = [];
+  if (!st.badges) st.badges = [];
+
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }
+  function todayKey() { return new Date().toLocaleDateString('en-CA'); }
+  function touchDay() {
+    const k = todayKey();
+    if (st.days.indexOf(k) === -1) { st.days.push(k); save(); }
+  }
+  function streak() {
+    let n = 0, d = new Date();
+    if (st.days.indexOf(d.toLocaleDateString('en-CA')) === -1) d.setDate(d.getDate() - 1);
+    while (st.days.indexOf(d.toLocaleDateString('en-CA')) !== -1) { n++; d.setDate(d.getDate() - 1); }
+    return n;
+  }
+  const level = function () { return Math.floor(st.xp / 120) + 1; };
+  const masteredCount = function (list) {
+    return (list || WORDS).filter(function (w) { return (st.mastery[w.id] || 0) >= MASTER; }).length;
+  };
+  const mOf = function (w) { return st.mastery[w.id] || 0; };
+
+  function setMastery(w, up) {
+    const cur = mOf(w);
+    st.mastery[w.id] = up ? Math.min(MASTER, cur + 1) : Math.max(0, cur - 1);
+    save();
+  }
+
+  function award(id) {
+    if (st.badges.indexOf(id) !== -1) return false;
+    st.badges.push(id); save(); return true;
+  }
+
+  /* ---------- helpers ---------- */
+  const $ = function (id) { return document.getElementById(id); };
+  const esc = function (s) {
+    return String(s).replace(/[&<>"]/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]; });
+  };
+  function shuffle(a) {
+    const r = a.slice();
+    for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = r[i]; r[i] = r[j]; r[j] = t; }
+    return r;
+  }
+  function mulberry32(a) {
+    return function () {
+      a |= 0; a = a + 0x6D2B79F5 | 0;
+      let t = Math.imul(a ^ a >>> 15, 1 | a);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+  function toast(msg) {
+    const t = $('toast'); t.textContent = msg; t.classList.add('on');
+    clearTimeout(toast._t); toast._t = setTimeout(function () { t.classList.remove('on'); }, 1900);
+  }
+  const wordsOf = function (deckId) { return WORDS.filter(function (w) { return w.deck === deckId; }); };
+
+  function speak(text) {
+    try {
+      if (!window.speechSynthesis) return;
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'en-US'; u.rate = 0.92;
+      speechSynthesis.speak(u);
+    } catch (e) {}
+  }
+
+  /* ---------- screens ---------- */
+  function go(name) {
+    ['home', 'quiz', 'result', 'flash', 'match', 'list'].forEach(function (s) {
+      const el = $('s-' + s); if (el) el.classList.toggle('on', s === name);
+    });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  window.go = go;
+
+  function header() {
+    $('h-xp').textContent = st.xp;
+    $('h-streak').textContent = streak();
+  }
+
+  /* ---------- home ---------- */
+  function renderHome() {
+    header();
+    $('st-mastered').textContent = masteredCount() + '/' + WORDS.length;
+    $('st-level').textContent = level();
+    $('st-best').textContent = st.bestTest ? Math.round(st.bestTest / 30 * 100) + '%' : '—';
+
+    $('decks').innerHTML = DECKS.map(function (d) {
+      const list = wordsOf(d.id), m = masteredCount(list), pct = Math.round(m / list.length * 100);
+      return '<div class="deck" style="--c:' + d.c + '">' +
+        '<div class="deck-head"><div class="deck-emoji">' + d.emoji + '</div>' +
+        '<div><div class="deck-name">' + d.name + '</div>' +
+        '<div class="deck-meta">' + list.length + ' words · ' + m + ' mastered</div></div></div>' +
+        '<div class="bar"><i style="width:' + pct + '%"></i></div>' +
+        '<div class="row">' +
+        '<button class="btn alt" onclick="startFlash(' + d.id + ')">🃏 Study</button>' +
+        '<button class="btn" onclick="startQuiz(' + d.id + ')">🎮 Quiz</button>' +
+        '<button class="btn alt" onclick="startMatch(' + d.id + ')">🧩 Match</button>' +
+        '</div></div>';
+    }).join('');
+  }
+  window.renderHome = renderHome;
+
+  /* ---------- questions ---------- */
+  function blank(sentence, word) {
+    const re = new RegExp(word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+'), 'i');
+    if (!re.test(sentence)) return null;
+    return sentence.replace(re, '_____');
+  }
+
+  function distractors(target, n, pool) {
+    const others = pool.filter(function (w) { return w.id !== target.id; });
+    const out = [], used = {};
+    const sh = shuffle(others);
+    for (let i = 0; i < sh.length && out.length < n; i++) {
+      const cand = sh[i];
+      if (used[cand.w] || used[cand.def]) continue;
+      used[cand.w] = 1; used[cand.def] = 1;
+      out.push(cand);
+    }
+    return out;
+  }
+
+  function makeQuestion(word, type, pool) {
+    const options = [];
+    let prompt = '', tag = 'Meaning', answer = '';
+    const ds = distractors(word, 3, pool);
+
+    if (type === 'word') {
+      tag = 'Pick the word';
+      prompt = 'Which word means: “' + esc(word.def) + '”';
+      answer = word.w;
+      options.push({ text: word.w, ok: true });
+      ds.forEach(function (d) { options.push({ text: d.w, ok: false }); });
+    } else if (type === 'gap' && !word.phrase) {
+      const g = blank(word.ex, word.w);
+      if (!g) return makeQuestion(word, 'def', pool);
+      tag = 'Fill the gap';
+      prompt = esc(g);
+      answer = word.w;
+      options.push({ text: word.w, ok: true });
+      ds.forEach(function (d) { options.push({ text: d.w, ok: false }); });
+    } else if (type === 'syn' && word.syn.length) {
+      const s = word.syn[Math.floor(Math.random() * word.syn.length)];
+      tag = 'Synonym';
+      prompt = 'Which word is closest in meaning to “' + esc(s) + '”?';
+      answer = word.w;
+      options.push({ text: word.w, ok: true });
+      ds.forEach(function (d) { options.push({ text: d.w, ok: false }); });
+    } else {
+      tag = 'Meaning';
+      prompt = 'What does “' + esc(word.w) + '” mean?';
+      answer = word.def;
+      options.push({ text: word.def, ok: true });
+      ds.forEach(function (d) { options.push({ text: d.def, ok: false }); });
+    }
+    return { word: word, tag: tag, prompt: prompt, options: shuffle(options), answer: answer };
+  }
+
+  function buildQuestions(pool, n, seed) {
+    const rnd = seed ? mulberry32(seed) : Math.random;
+    const order = pool.slice().sort(function (a, b) {
+      const wa = (MASTER + 1 - mOf(a)) * (0.6 + rnd() * 0.8);
+      const wb = (MASTER + 1 - mOf(b)) * (0.6 + rnd() * 0.8);
+      return wb - wa;
+    });
+    const picked = order.slice(0, Math.min(n, order.length));
+    while (picked.length < n) picked.push(pool[Math.floor(rnd() * pool.length)]);
+    const types = ['def', 'word', 'gap', 'syn'];
+    return picked.map(function (w, i) {
+      return makeQuestion(w, types[i % types.length], pool);
+    });
+  }
+
+  /* ---------- quiz ---------- */
+  let round = null;
+
+  function startQuiz(deckId) {
+    round = { list: buildQuestions(wordsOf(deckId), 10), i: 0, correct: 0, combo: 0, bestCombo: 0, xp0: st.xp, mode: 'quiz' };
+    touchDay();
+    renderQuestion();
+    go('quiz');
+  }
+  window.startQuiz = startQuiz;
+
+  function startTest() {
+    const list = buildQuestions(WORDS, 30, 20260112);
+    round = { list: list, i: 0, correct: 0, combo: 0, bestCombo: 0, xp0: st.xp, mode: 'test' };
+    touchDay();
+    renderQuestion();
+    go('quiz');
+  }
+  window.startTest = startTest;
+
+  function renderQuestion() {
+    const q = round.list[round.i];
+    const total = round.list.length;
+    $('q-count').textContent = (round.i + 1) + '/' + total;
+    $('q-progress').style.width = (round.i / total * 100) + '%';
+    const keys = ['A', 'B', 'C', 'D', 'E', 'F'];
+    $('q-body').innerHTML =
+      '<div class="qcard"><span class="qtag">' + q.tag + '</span>' +
+      '<div class="qtext">' + q.prompt + '</div></div>' +
+      '<div class="opts" id="opts">' + q.options.map(function (o, i) {
+        return '<button class="opt" data-i="' + i + '" onclick="answer(this)">' +
+          '<span class="key">' + keys[i] + '</span><span>' + esc(o.text) + '</span></button>';
+      }).join('') + '</div>' +
+      '<div class="feedback" id="fb"></div>' +
+      '<div id="next-wrap" style="margin-top:16px"></div>';
+  }
+
+  function answer(btn) {
+    if (round.locked) return;
+    round.locked = true;
+    const q = round.list[round.i];
+    const chosen = parseInt(btn.getAttribute('data-i'), 10);
+    const ok = q.options[chosen].ok;
+    const opts = Array.prototype.slice.call(document.querySelectorAll('#opts .opt'));
+    opts.forEach(function (b) {
+      const i = parseInt(b.getAttribute('data-i'), 10);
+      b.disabled = true;
+      if (q.options[i].ok) b.classList.add('correct');
+    });
+    if (!ok) btn.classList.add('wrong');
+
+    st.answered++;
+    if (ok) {
+      st.correct++;
+      round.correct++;
+      round.combo++;
+      round.bestCombo = Math.max(round.bestCombo, round.combo);
+      st.xp += 10 + Math.min(10, (round.combo - 1) * 2);
+      setMastery(q.word, true);
+    } else {
+      round.combo = 0;
+      setMastery(q.word, false);
+    }
+    save();
+    header();
+
+    const fb = $('fb');
+    fb.className = 'feedback on ' + (ok ? 'ok' : 'no');
+    fb.innerHTML = '<b>' + (ok ? 'Correct' : 'Not quite') + '</b> · ' + esc(q.word.w) +
+      ' — ' + esc(q.word.def) + '<div class="ex">' + esc(q.word.ex) + '</div>';
+
+    const last = round.i === round.list.length - 1;
+    $('next-wrap').innerHTML = '<button class="btn" onclick="nextQuestion()">' +
+      (last ? 'See my score' : 'Next →') + '</button>';
+  }
+  window.answer = answer;
+
+  function nextQuestion() {
+    if (round.i === round.list.length - 1) return finishRound();
+    round.i++;
+    round.locked = false;
+    renderQuestion();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  window.nextQuestion = nextQuestion;
+
+  function quitRound() {
+    round = null;
+    renderHome();
+    go('home');
+  }
+  window.quitRound = quitRound;
+
+  function finishRound() {
+    const total = round.list.length;
+    const score = round.correct;
+    const pct = Math.round(score / total * 100);
+    const gained = st.xp - round.xp0;
+    const earned = [];
+
+    if (award('first-round')) earned.push('first-round');
+    if (round.mode === 'quiz' && score === total) { if (award('perfect')) earned.push('perfect'); }
+    if (round.bestCombo >= 10) { if (award('combo10')) earned.push('combo10'); }
+    if (round.mode === 'test') {
+      if (score > st.bestTest) { st.bestTest = score; save(); }
+      if (score >= 24) { if (award('test-pass')) earned.push('test-pass'); }
+    }
+    if (masteredCount() >= Math.ceil(WORDS.length / 2)) { if (award('half-mastered')) earned.push('half-mastered'); }
+    if (masteredCount() === WORDS.length) { if (award('all-mastered')) earned.push('all-mastered'); }
+
+    const face = pct >= 90 ? '🏆' : pct >= 70 ? '🎉' : pct >= 50 ? '💪' : '🌱';
+    const line = pct >= 90 ? 'Outstanding. These words are yours.'
+      : pct >= 70 ? 'Strong round. A few to review.'
+      : pct >= 50 ? 'Getting there. Play the weak deck again.'
+      : 'Worth a study pass, then try again.';
+
+    $('r-body').innerHTML =
+      '<div class="result"><div class="big">' + face + '</div>' +
+      '<h2>' + (round.mode === 'test' ? 'Test finished' : 'Round complete') + '</h2>' +
+      '<div class="score">' + score + '<small>/' + total + '</small></div>' +
+      '<div class="meta">' + line + '<br>+' + gained + ' XP · accuracy ' + pct + '%</div>' +
+      (earned.length ? '<div class="badges">' + earned.map(function (b) { return '<span class="badge">' + BADGES[b] + '</span>'; }).join('') + '</div>' : '') +
+      '<button class="btn" onclick="' + (round.mode === 'test' ? 'startTest()' : 'startQuiz(' + round.list[0].word.deck + ')') + '">Play again</button>' +
+      '<div class="row" style="margin-top:10px"><button class="btn alt" onclick="quitRound()">🏠 Home</button>' +
+      '<button class="btn alt" onclick="openList()">📖 Word list</button></div></div>';
+
+    round = null;
+    header();
+    go('result');
+  }
+
+  /* ---------- flashcards ---------- */
+  let flash = null;
+
+  function startFlash(deckId) {
+    const list = wordsOf(deckId).slice().sort(function (a, b) { return mOf(a) - mOf(b); });
+    flash = { list: shuffle(list.slice(0, Math.ceil(list.length / 2))).concat(shuffle(list.slice(Math.ceil(list.length / 2)))), i: 0, flipped: false, deck: deckId, xp0: st.xp };
+    touchDay();
+    renderCard();
+    go('flash');
+  }
+  window.startFlash = startFlash;
+
+  function renderCard() {
+    const w = flash.list[flash.i];
+    flash.flipped = false;
+    $('fc').classList.remove('flip');
+    $('f-count').textContent = (flash.i + 1) + '/' + flash.list.length;
+    $('f-progress').style.width = (flash.i / flash.list.length * 100) + '%';
+    $('fc-front').innerHTML = '<div class="fc-word">' + esc(w.w) + '</div>' +
+      '<div class="fc-pos">' + esc(w.pos) + '</div>' +
+      '<div class="fc-hint">tap the card to see the meaning</div>';
+    $('fc-back').innerHTML =
+      '<div><div class="lbl">Meaning</div><div class="def">' + esc(w.def) + '</div></div>' +
+      '<div><div class="lbl">Synonyms</div><div class="syn">' + w.syn.map(esc).join(' · ') + '</div></div>' +
+      '<div><div class="lbl">In a sentence</div><div class="ex">' + esc(w.ex) + '</div></div>';
+  }
+
+  function flipCard() {
+    flash.flipped = !flash.flipped;
+    $('fc').classList.toggle('flip', flash.flipped);
+  }
+  window.flipCard = flipCard;
+
+  function speakCurrent() { speak(flash.list[flash.i].w); }
+  window.speakCurrent = speakCurrent;
+
+  function cardKnow(known) {
+    const w = flash.list[flash.i];
+    setMastery(w, known);
+    if (known) { st.xp += 4; save(); header(); }
+    if (flash.i === flash.list.length - 1) {
+      toast('Study pass done · +' + (st.xp - flash.xp0) + ' XP');
+      award('first-round');
+      renderHome();
+      go('home');
+      return;
+    }
+    flash.i++;
+    renderCard();
+  }
+  window.cardKnow = cardKnow;
+
+  /* ---------- match ---------- */
+  let match = null;
+
+  function startMatch(deckId) {
+    const pool = shuffle(wordsOf(deckId)).slice(0, 6);
+    const tiles = [];
+    pool.forEach(function (w) {
+      tiles.push({ id: w.id, kind: 'word', text: w.w });
+      tiles.push({ id: w.id, kind: 'def', text: w.def });
+    });
+    match = { tiles: shuffle(tiles), sel: null, done: 0, total: pool.length, deck: deckId };
+    touchDay();
+    renderMatch();
+    go('match');
+  }
+  window.startMatch = startMatch;
+
+  function renderMatch() {
+    $('m-count').textContent = match.done + '/' + match.total;
+    $('m-progress').style.width = (match.done / match.total * 100) + '%';
+    $('mgrid').innerHTML = match.tiles.map(function (t, i) {
+      return '<button class="mtile ' + t.kind + '" data-i="' + i + '" onclick="tapTile(this)">' + esc(t.text) + '</button>';
+    }).join('');
+  }
+
+  function tapTile(btn) {
+    const i = parseInt(btn.getAttribute('data-i'), 10);
+    const t = match.tiles[i];
+    if (btn.classList.contains('done')) return;
+    if (match.sel === null) {
+      match.sel = i; btn.classList.add('sel'); return;
+    }
+    if (match.sel === i) { match.sel = null; btn.classList.remove('sel'); return; }
+    const prev = document.querySelectorAll('#mgrid .mtile')[match.sel];
+    const p = match.tiles[match.sel];
+    if (p.id === t.id && p.kind !== t.kind) {
+      prev.classList.remove('sel'); prev.classList.add('done'); btn.classList.add('done');
+      match.done++;
+      const w = WORDS[t.id];
+      setMastery(w, true);
+      st.xp += 8; save(); header();
+      match.sel = null;
+      renderMatch();
+      if (match.done === match.total) {
+        award('matcher'); award('first-round');
+        toast('All pairs found! +' + (match.total * 8) + ' XP');
+        setTimeout(function () {
+          $('r-body').innerHTML = '<div class="result"><div class="big">🧩</div><h2>All pairs matched</h2>' +
+            '<div class="score">' + match.total + '<small>/' + match.total + '</small></div>' +
+            '<div class="meta">Nice recall. Those words moved up a level.</div>' +
+            '<button class="btn" onclick="startMatch(' + match.deck + ')">Play again</button>' +
+            '<div class="row" style="margin-top:10px"><button class="btn alt" onclick="quitRound()">🏠 Home</button></div></div>';
+          match = null; go('result');
+        }, 550);
+      }
+      return;
+    }
+    prev.classList.remove('sel');
+    btn.classList.add('shake');
+    setTimeout(function () { btn.classList.remove('shake'); }, 320);
+    match.sel = null;
+  }
+  window.tapTile = tapTile;
+
+  /* ---------- word list ---------- */
+  let filterDeck = 0;
+
+  function openList() {
+    filterDeck = 0;
+    $('q-search').value = '';
+    renderFilters();
+    renderList();
+    go('list');
+  }
+  window.openList = openList;
+
+  function renderFilters() {
+    const items = [{ id: 0, name: 'All', emoji: '🗂' }].concat(DECKS);
+    $('filters').innerHTML = items.map(function (d) {
+      return '<button class="chipf ' + (filterDeck === d.id ? 'on' : '') + '" onclick="setFilter(' + d.id + ')">' +
+        d.emoji + ' ' + d.name + '</button>';
+    }).join('');
+  }
+  function setFilter(id) { filterDeck = id; renderFilters(); renderList(); }
+  window.setFilter = setFilter;
+
+  function renderList() {
+    const q = ($('q-search').value || '').trim().toLowerCase();
+    const list = WORDS.filter(function (w) {
+      if (filterDeck && w.deck !== filterDeck) return false;
+      if (!q) return true;
+      return (w.w + ' ' + w.def + ' ' + w.syn.join(' ') + ' ' + w.ex).toLowerCase().indexOf(q) !== -1;
+    });
+    if (!list.length) { $('wlist').innerHTML = '<div class="empty">No word matches that.</div>'; return; }
+    $('wlist').innerHTML = list.map(function (w) {
+      const m = mOf(w);
+      const pips = [0, 1, 2].map(function (i) { return '<span class="pip ' + (i < m ? 'on' : '') + '"></span>'; }).join('');
+      return '<div class="wcard"><div class="w">' + esc(w.w) +
+        ' <span class="pos">' + esc(w.pos) + '</span>' +
+        '<span class="mastery">' + pips + '</span>' +
+        '<button class="spk" style="margin-left:6px" onclick="speak(' + JSON.stringify(w.w).replace(/"/g, '&quot;') + ')">🔊</button></div>' +
+        '<div class="d">' + esc(w.def) + '</div>' +
+        '<div class="s">= ' + w.syn.map(esc).join(' · ') + '</div>' +
+        '<div class="e">' + esc(w.ex) + '</div></div>';
+    }).join('');
+  }
+  window.renderList = renderList;
+  window.speak = speak;
+
+  /* ---------- misc ---------- */
+  function resetProgress() {
+    if (!confirm('Reset XP, mastery and badges on this device?')) return;
+    st = Object.assign({}, DEFAULT, { mastery: {}, days: [], badges: [] });
+    save(); renderHome(); toast('Progress reset');
+  }
+  window.resetProgress = resetProgress;
+
+  renderHome();
+})();
+
+</script>
+</body>
+</html>
