@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>WordQuest | English Vocab Game</title>
-<meta name="description" content="A word game built from the English worksheets: types of women, personality adjectives and types of men. Study, quiz, spell, match and take the 30-question test.">
+<title>WordQuest | Describing Character</title>
+<meta name="description" content="A word game built from Mohamed's notes, topic 1: describing character. The five types and 23 words with synonyms. Study, quiz, match and take the test.">
 <meta name="theme-color" content="#101827">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎯</text></svg>">
 <style>
@@ -168,6 +168,21 @@ p.sub{color:var(--dim);margin:0 0 18px;font-size:14.5px}
   border:1px solid var(--line);color:var(--text);padding:11px 16px;border-radius:999px;font-size:13.5px;
   font-weight:700;pointer-events:none;transition:all .25s;z-index:60;box-shadow:0 10px 30px rgba(0,0,0,.4)}
 .toast.on{opacity:1;transform:translate(-50%,0)}
+.charsec{margin:0 0 16px;border:1px solid var(--line);border-radius:var(--r);
+  background:linear-gradient(160deg,var(--panel2),var(--panel));overflow:hidden}
+.charsec summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;
+  padding:15px 16px;font-weight:800;font-size:15.5px}
+.charsec summary::-webkit-details-marker{display:none}
+.charsec summary .arw{margin-left:auto;color:var(--dim);font-size:11px}
+.charsec summary .arw:after{content:"▼"}
+.charsec[open] summary .arw:after{content:"▲"}
+.charsec #chars{padding:0 14px 6px}
+.charcard{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:13px 15px;
+  margin-bottom:10px;position:relative;overflow:hidden}
+.charcard:before{content:"";position:absolute;inset:0 auto 0 0;width:5px;background:var(--violet)}
+.charcard .cn{display:flex;align-items:center;gap:8px;font-weight:850;font-size:16px;margin-bottom:5px}
+.charcard .cn .em{font-size:19px}
+.charcard .cd{font-size:14px;color:#dbe4f5}
 @media (max-width:380px){ .qtext{font-size:17px} .fc-word{font-size:28px} }
 </style>
 </head>
@@ -186,7 +201,7 @@ p.sub{color:var(--dim);margin:0 0 18px;font-size:14.5px}
   <!-- HOME -->
   <section id="s-home" class="screen on">
     <h1>Beat the word game 🎯</h1>
-    <p class="sub">Every word from your three worksheets: types of women, personality adjectives, types of men. Study a deck, then win it.</p>
+    <p class="sub">Topic 1: describing character. The five types and every word you wrote for them. Study a deck, then win it.</p>
 
     <div class="stats">
       <div class="stat"><b id="st-mastered">0</b><span>Mastered</span></div>
@@ -194,11 +209,16 @@ p.sub{color:var(--dim);margin:0 0 18px;font-size:14.5px}
       <div class="stat"><b id="st-best">0%</b><span>Best test</span></div>
     </div>
 
+    <details class="charsec" id="charsec">
+      <summary><span>🎭</span> The five types <span class="arw"></span></summary>
+      <div id="chars"></div>
+    </details>
+
     <div id="decks"></div>
 
     <div class="testcard">
-      <h3>📝 The 30-question test</h3>
-      <p>30 multiple-choice questions on all the words, mixed. Find out what actually stuck.</p>
+      <h3 id="test-h">📝 The test</h3>
+      <p id="test-p">Multiple-choice questions on every word, mixed. Find out what actually stuck.</p>
       <button class="btn" style="background:var(--violet);box-shadow:0 4px 0 #6d4fd0;color:#fff" onclick="startTest()">Start the test</button>
     </div>
 
@@ -206,7 +226,7 @@ p.sub{color:var(--dim);margin:0 0 18px;font-size:14.5px}
       <button class="btn alt" onclick="openList()">📖 Word list</button>
       <button class="btn alt" onclick="resetProgress()">♻️ Reset progress</button>
     </div>
-    <div class="foot">Built from your worksheets · progress saved on this device</div>
+    <div class="foot">Built from your notes · topic 1 · progress saved on this device</div>
   </section>
 
   <!-- QUIZ / TEST -->
@@ -268,758 +288,24 @@ p.sub{color:var(--dim);margin:0 0 18px;font-size:14.5px}
 <div class="toast" id="toast"></div>
 
 <script>
-const WORDS = [
-{
-"w": "selfless",
-"pos": "adj.",
-"deck": 1,
-"def": "Putting other people's needs before your own.",
-"syn": [
-"unselfish",
-"generous",
-"caring"
-],
-"ex": "She is so selfless that she gave her last sandwich to the kid next door."
-},
-{
-"w": "housewife",
-"pos": "n.",
-"deck": 1,
-"def": "A woman who runs the home instead of having a paid job.",
-"syn": [
-"homemaker",
-"stay-at-home wife"
-],
-"ex": "Her mother was a housewife who managed the whole house on her own."
-},
-{
-"w": "trust issues",
-"pos": "phrase",
-"deck": 1,
-"phrase": true,
-"def": "A hard time believing that people are honest with you.",
-"syn": [
-"suspicion",
-"distrust"
-],
-"ex": "After that betrayal, he has serious trust issues."
-},
-{
-"w": "suspicious",
-"pos": "adj.",
-"deck": 1,
-"def": "Feeling that something is wrong or that someone is hiding something.",
-"syn": [
-"distrustful",
-"wary",
-"doubtful"
-],
-"ex": "She got suspicious when he turned his phone screen away."
-},
-{
-"w": "jealous",
-"pos": "adj.",
-"deck": 1,
-"def": "Unhappy because someone has something you want, or afraid of losing someone's attention.",
-"syn": [
-"envious",
-"possessive"
-],
-"ex": "He gets jealous every time she talks to her old classmates."
-},
-{
-"w": "intrusive",
-"pos": "adj.",
-"deck": 1,
-"def": "Getting into other people's private business without being asked.",
-"syn": [
-"nosy",
-"prying",
-"meddlesome"
-],
-"ex": "Asking how much I earn is an intrusive question."
-},
-{
-"w": "snoop",
-"pos": "v.",
-"deck": 1,
-"def": "To secretly look around in someone's things or messages.",
-"syn": [
-"pry",
-"poke around",
-"spy"
-],
-"ex": "Don't snoop through my bag; just ask me for the charger."
-},
-{
-"w": "have the guts to",
-"pos": "phrase",
-"deck": 1,
-"phrase": true,
-"def": "To be brave enough to do something difficult or scary.",
-"syn": [
-"have the nerve to",
-"dare to"
-],
-"ex": "She had the guts to tell the manager he was wrong."
-},
-{
-"w": "befriend",
-"pos": "v.",
-"deck": 1,
-"def": "To become a friend to someone.",
-"syn": [
-"make friends with",
-"get close to"
-],
-"ex": "He befriended the new student so she would not eat lunch alone."
-},
-{
-"w": "know what you are up to",
-"pos": "phrase",
-"deck": 1,
-"phrase": true,
-"def": "To know what someone is really doing, often something secret.",
-"syn": [
-"be aware of",
-"catch on to"
-],
-"ex": "My mother always knows what I am up to before I say a word."
-},
-{
-"w": "demanding",
-"pos": "adj.",
-"deck": 1,
-"def": "Asking for a lot of attention, time or effort.",
-"syn": [
-"exacting",
-"hard to please",
-"tough"
-],
-"ex": "A demanding boss expects answers at midnight."
-},
-{
-"w": "spoiled",
-"pos": "adj.",
-"deck": 2,
-"def": "Given everything you want as a child, so you expect it always.",
-"syn": [
-"pampered",
-"overindulged",
-"bratty"
-],
-"ex": "Her little brother is so spoiled that he screams when he does not get dessert."
-},
-{
-"w": "daddy's girl",
-"pos": "phrase",
-"deck": 1,
-"phrase": true,
-"def": "A daughter who is spoiled by her father.",
-"syn": [
-"pampered daughter",
-"father's favourite"
-],
-"ex": "She is a total daddy's girl; he still pays for everything."
-},
-{
-"w": "handed on a silver platter",
-"pos": "phrase",
-"deck": 1,
-"phrase": true,
-"def": "Given to someone easily, with no effort at all.",
-"syn": [
-"handed on a plate",
-"given for free"
-],
-"ex": "That job was not handed to him on a silver platter; he applied three times."
-},
-{
-"w": "get along with",
-"pos": "phrase",
-"deck": 1,
-"phrase": true,
-"def": "To have a good, friendly relationship with someone.",
-"syn": [
-"click with",
-"be on good terms with"
-],
-"ex": "I get along with my cousins, even though we are nothing alike."
-},
-{
-"w": "bother",
-"pos": "v.",
-"deck": 1,
-"def": "To annoy or trouble someone.",
-"syn": [
-"annoy",
-"bug",
-"pester"
-],
-"ex": "He will not bother you; he just sits and reads."
-},
-{
-"w": "emotional",
-"pos": "adj.",
-"deck": 1,
-"def": "Showing feelings strongly and easily.",
-"syn": [
-"sensitive",
-"sentimental",
-"tearful"
-],
-"ex": "She gets emotional every time she watches that film."
-},
-{
-"w": "involved",
-"pos": "adj.",
-"deck": 1,
-"def": "Taking part in something and giving it your attention.",
-"syn": [
-"engaged",
-"active",
-"part of"
-],
-"ex": "She wants to be involved in every step of her children's lives."
-},
-{
-"w": "soft",
-"pos": "adj.",
-"deck": 1,
-"def": "Easily hurt or upset; gentle rather than strong.",
-"syn": [
-"gentle",
-"tender",
-"delicate"
-],
-"ex": "He is too soft to say no to anyone who asks for help."
-},
-{
-"w": "resourceful",
-"pos": "adj.",
-"deck": 2,
-"def": "Good at finding clever ways to solve problems.",
-"syn": [
-"artful",
-"ingenious",
-"inventive"
-],
-"ex": "She is resourceful: when the Wi-Fi died, she finished the project from her phone."
-},
-{
-"w": "reckless",
-"pos": "adj.",
-"deck": 2,
-"def": "Acting without thinking about the risks.",
-"syn": [
-"careless",
-"rash",
-"irresponsible"
-],
-"ex": "Driving that fast on a rainy night was reckless."
-},
-{
-"w": "rational",
-"pos": "adj.",
-"deck": 2,
-"def": "Based on clear thinking and logic, not on feelings.",
-"syn": [
-"logical",
-"sensible",
-"reasonable"
-],
-"ex": "Try to make a rational decision once the anger wears off."
-},
-{
-"w": "reliable",
-"pos": "adj.",
-"deck": 2,
-"def": "Someone you can trust to do what they promise.",
-"syn": [
-"trusted",
-"dependable",
-"trustworthy"
-],
-"ex": "He is the most reliable teammate I have ever had; he never misses a deadline."
-},
-{
-"w": "realistic",
-"pos": "adj.",
-"deck": 2,
-"def": "Seeing things as they really are and knowing what is possible.",
-"syn": [
-"sensible",
-"practical",
-"down-to-earth"
-],
-"ex": "Be realistic: you cannot memorise 500 words the night before the exam."
-},
-{
-"w": "energetic",
-"pos": "adj.",
-"deck": 2,
-"def": "Full of energy and activity.",
-"syn": [
-"active",
-"lively",
-"dynamic"
-],
-"ex": "Our energetic teacher turns every lesson into a game."
-},
-{
-"w": "judgemental",
-"pos": "adj.",
-"deck": 2,
-"def": "Quick to criticise or form a bad opinion of other people.",
-"syn": [
-"critical",
-"disapproving",
-"fault-finding"
-],
-"ex": "Don't be judgemental; you don't know what he is going through."
-},
-{
-"w": "argumentative",
-"pos": "adj.",
-"deck": 2,
-"def": "Loving to argue and disagree with people.",
-"syn": [
-"polemic",
-"combative",
-"quarrelsome"
-],
-"ex": "He gets argumentative whenever politics comes up at dinner."
-},
-{
-"w": "easygoing",
-"pos": "adj.",
-"deck": 2,
-"def": "Relaxed and not easily upset by things.",
-"syn": [
-"flexible",
-"laid-back",
-"calm"
-],
-"ex": "My easygoing roommate never minds if I come home late."
-},
-{
-"w": "outgoing",
-"pos": "adj.",
-"deck": 2,
-"def": "Friendly and happy to meet and talk to new people.",
-"syn": [
-"sociable",
-"extroverted",
-"talkative"
-],
-"ex": "She is outgoing, so she made ten friends on her first day."
-},
-{
-"w": "punctual",
-"pos": "adj.",
-"deck": 2,
-"def": "Always arriving or finishing exactly on time.",
-"syn": [
-"on time",
-"prompt",
-"timely"
-],
-"ex": "Be punctual tomorrow; the interview starts at nine sharp."
-},
-{
-"w": "cooperative",
-"pos": "adj.",
-"deck": 2,
-"def": "Willing to work with others and to help.",
-"syn": [
-"helpful",
-"collaborative",
-"accommodating"
-],
-"ex": "The kids were cooperative, so we finished the cleanup in ten minutes."
-},
-{
-"w": "frank",
-"pos": "adj.",
-"deck": 2,
-"def": "Saying exactly what you think, honestly and directly.",
-"syn": [
-"open",
-"direct",
-"candid"
-],
-"ex": "To be frank, that haircut does not suit you."
-},
-{
-"w": "humble",
-"pos": "adj.",
-"deck": 2,
-"def": "Not talking proudly about your own success.",
-"syn": [
-"modest",
-"unassuming",
-"down-to-earth"
-],
-"ex": "He is a brilliant player but so humble that he never mentions his trophies."
-},
-{
-"w": "persistent",
-"pos": "adj.",
-"deck": 2,
-"def": "Continuing to try and refusing to give up.",
-"syn": [
-"determined",
-"tenacious",
-"stick to the goal"
-],
-"ex": "Be persistent: send one more application, one more time."
-},
-{
-"w": "sympathetic",
-"pos": "adj.",
-"deck": 2,
-"def": "Showing that you understand and care about someone's problem.",
-"syn": [
-"understanding",
-"compassionate",
-"to feel for people"
-],
-"ex": "The doctor was sympathetic and explained everything slowly."
-},
-{
-"w": "ambitious",
-"pos": "adj.",
-"deck": 2,
-"def": "Wanting to achieve big things in life.",
-"syn": [
-"driven",
-"aspiring",
-"aim high"
-],
-"ex": "She is ambitious: by 25 she wants to run her own studio."
-},
-{
-"w": "discreet",
-"pos": "adj.",
-"deck": 2,
-"def": "Careful about what you say and able to keep a secret.",
-"syn": [
-"tactful",
-"careful in one's speech",
-"cautious"
-],
-"ex": "You can tell him anything; he is very discreet."
-},
-{
-"w": "cocky",
-"pos": "adj.",
-"deck": 2,
-"def": "Too confident in a way that annoys people.",
-"syn": [
-"arrogant",
-"smug",
-"overconfident"
-],
-"ex": "He was cocky before the match and lost in straight sets."
-},
-{
-"w": "catty",
-"pos": "adj.",
-"deck": 2,
-"def": "Saying unkind, spiteful things about other people.",
-"syn": [
-"malicious",
-"spiteful",
-"snide"
-],
-"ex": "The group chat turned catty the moment she left."
-},
-{
-"w": "childish",
-"pos": "adj.",
-"deck": 2,
-"def": "Behaving in a silly way, like a child.",
-"syn": [
-"immature",
-"infantile",
-"silly"
-],
-"ex": "Hiding my phone as a joke is childish."
-},
-{
-"w": "deceitful",
-"pos": "adj.",
-"deck": 2,
-"def": "Lying or tricking people to get what you want.",
-"syn": [
-"tricky",
-"dishonest",
-"deceptive"
-],
-"ex": "A deceitful friend is worse than an honest enemy."
-},
-{
-"w": "resentful",
-"pos": "adj.",
-"deck": 2,
-"def": "Still angry and upset about something unfair that happened.",
-"syn": [
-"upset",
-"bitter",
-"grudging"
-],
-"ex": "He stayed resentful for weeks after losing that promotion."
-},
-{
-"w": "self-centered",
-"pos": "adj.",
-"deck": 3,
-"def": "Thinking mostly about yourself and your own needs.",
-"syn": [
-"selfish",
-"egotistical",
-"self-absorbed"
-],
-"ex": "He is so self-centered that he talks about himself for an hour straight."
-},
-{
-"w": "arrogance",
-"pos": "n.",
-"deck": 3,
-"def": "Too much pride; acting as if you are better than everyone.",
-"syn": [
-"conceit",
-"pride",
-"cockiness"
-],
-"ex": "His arrogance made it impossible to correct him."
-},
-{
-"w": "criticism",
-"pos": "n.",
-"deck": 3,
-"def": "Saying what is wrong with something or someone.",
-"syn": [
-"fault-finding",
-"judgement",
-"critique"
-],
-"ex": "Take the criticism, fix the code and move on."
-},
-{
-"w": "brilliant",
-"pos": "adj.",
-"deck": 3,
-"def": "Extremely clever, or extremely good.",
-"syn": [
-"genius",
-"outstanding",
-"bright"
-],
-"ex": "That is a brilliant idea; why didn't we think of it?"
-},
-{
-"w": "laid back",
-"pos": "adj.",
-"deck": 3,
-"def": "Relaxed and not easily stressed or worried.",
-"syn": [
-"relaxed",
-"easygoing",
-"chill"
-],
-"ex": "He is laid back about exams; he just goes to bed early."
-},
-{
-"w": "focused",
-"pos": "adj.",
-"deck": 3,
-"def": "Giving all your attention to one thing.",
-"syn": [
-"concentrated",
-"determined",
-"zeroed in"
-],
-"ex": "Stay focused for 25 minutes, then take a break."
-},
-{
-"w": "intellectual",
-"pos": "adj.",
-"deck": 3,
-"def": "Connected with serious thinking and ideas.",
-"syn": [
-"cerebral",
-"scholarly",
-"thoughtful"
-],
-"ex": "Their conversation was intellectual, all books and philosophy."
-},
-{
-"w": "dreamy",
-"pos": "adj.",
-"deck": 3,
-"def": "So attractive that you lose yourself thinking about them.",
-"syn": [
-"enchanting",
-"charming",
-"mesmerising"
-],
-"ex": "Everyone thought he was dreamy, but he never noticed."
-},
-{
-"w": "bold",
-"pos": "adj.",
-"deck": 3,
-"def": "Brave and confident, not afraid to take risks.",
-"syn": [
-"daring",
-"fearless",
-"courageous"
-],
-"ex": "It was a bold move to quit and start his own business."
-},
-{
-"w": "tough",
-"pos": "adj.",
-"deck": 3,
-"def": "Strong and able to deal with hard situations.",
-"syn": [
-"strong",
-"resilient",
-"hardy"
-],
-"ex": "She is tough; she lost the final and trained the next morning."
-},
-{
-"w": "low self-esteem",
-"pos": "phrase",
-"deck": 3,
-"phrase": true,
-"def": "Thinking badly of yourself and your own abilities.",
-"syn": [
-"self-doubt",
-"insecurity"
-],
-"ex": "His low self-esteem made him apologise for every sentence."
-},
-{
-"w": "self-confidence",
-"pos": "n.",
-"deck": 3,
-"def": "Belief in your own abilities.",
-"syn": [
-"self-assurance",
-"poise",
-"belief in yourself"
-],
-"ex": "Speaking in front of the class gave her real self-confidence."
-},
-{
-"w": "express",
-"pos": "v.",
-"deck": 3,
-"def": "To say or show what you think or feel.",
-"syn": [
-"voice",
-"state",
-"put into words"
-],
-"ex": "He cannot express his opinion when his father is in the room."
-},
-{
-"w": "argue",
-"pos": "v.",
-"deck": 3,
-"def": "To give reasons for or against something, often in a disagreement.",
-"syn": [
-"debate",
-"dispute",
-"quarrel"
-],
-"ex": "They argued for an hour about the best football team."
-},
-{
-"w": "exaggerate",
-"pos": "v.",
-"deck": 3,
-"def": "To make something seem bigger or worse than it really is.",
-"syn": [
-"overstate",
-"blow up",
-"dramatise"
-],
-"ex": "Don't exaggerate; it was a scratch, not a broken arm."
-},
-{
-"w": "crisis",
-"pos": "n.",
-"deck": 3,
-"def": "A very serious problem or emergency.",
-"syn": [
-"emergency",
-"disaster",
-"catastrophe"
-],
-"ex": "One missing charger and he acts like it is a national crisis."
-},
-{
-"w": "non-issue",
-"pos": "n.",
-"deck": 3,
-"def": "Something that does not matter at all.",
-"syn": [
-"triviality",
-"nothing",
-"no problem"
-],
-"ex": "The delay was a non-issue; nobody even noticed."
-},
-{
-"w": "compulsive need",
-"pos": "phrase",
-"deck": 3,
-"phrase": true,
-"def": "A strong urge you cannot control.",
-"syn": [
-"irresistible urge",
-"obsession"
-],
-"ex": "He has a compulsive need to correct everyone's grammar."
-},
-{
-"w": "center of attention",
-"pos": "phrase",
-"deck": 3,
-"phrase": true,
-"def": "The person everyone is looking at and listening to.",
-"syn": [
-"spotlight",
-"focus"
-],
-"ex": "At every party, she makes herself the center of attention."
-},
-{
-"w": "blame",
-"pos": "v.",
-"deck": 3,
-"def": "To say that someone or something else caused a problem.",
-"syn": [
-"accuse",
-"hold responsible",
-"point the finger at"
-],
-"ex": "He blames the traffic for everything, even his own lateness."
-}
-];
+const WORDS = [{"w": "resourceful", "pos": "adj.", "deck": 1, "def": "Good at finding clever ways to get things done, even with few tools.", "syn": ["artful"], "ex": "She was resourceful enough to fix the fan with a hairpin and some tape."}, {"w": "reckless", "pos": "adj.", "deck": 1, "def": "Acting without thinking about the danger or the result.", "syn": ["careless"], "ex": "It was reckless to ride that bike down the stairs."}, {"w": "rational", "pos": "adj.", "deck": 1, "def": "Thinking clearly and deciding with reason, not with feelings.", "syn": ["logical"], "ex": "He stayed rational and compared the prices before buying."}, {"w": "reliable", "pos": "adj.", "deck": 1, "def": "Someone you can trust to do what they promised, every time.", "syn": ["trusted", "loyal"], "ex": "She is the most reliable teammate we have; she never misses a deadline."}, {"w": "realistic", "pos": "adj.", "deck": 1, "def": "Seeing things as they really are, without dreaming or exaggerating.", "syn": ["factual"], "ex": "Let's be realistic: we can't finish the whole project tonight."}, {"w": "energetic", "pos": "adj.", "deck": 1, "def": "Full of energy; moving and doing things all the time.", "syn": ["active"], "ex": "My little cousin is so energetic that he never sits down."}, {"w": "judgemental", "pos": "adj.", "deck": 1, "def": "Quick to judge other people and point out their faults.", "syn": ["critical"], "ex": "She is judgemental about what people wear, so I don't ask for her opinion."}, {"w": "argumentative", "pos": "adj.", "deck": 1, "def": "Liking to argue, and turning small things into a fight.", "syn": ["polemic", "combative"], "ex": "He gets argumentative whenever we talk about football."}, {"w": "spoiled", "pos": "adj.", "deck": 1, "def": "Used to getting everything you want, and expecting it from everyone.", "syn": ["pamper", "bratty"], "ex": "The spoiled kid screamed until his mother bought him the toy."}, {"w": "easygoing", "pos": "adj.", "deck": 1, "def": "Relaxed and not easily upset; happy to go along with the plan.", "syn": ["flexible", "laid-back"], "ex": "Our teacher is easygoing, so we can ask her anything."}, {"w": "outgoing", "pos": "adj.", "deck": 1, "def": "Friendly and comfortable talking to people you have just met.", "syn": ["sociable"], "ex": "He is outgoing, so he made five friends on the first day."}, {"w": "punctual", "pos": "adj.", "deck": 1, "def": "Always arriving and finishing at the agreed time.", "syn": ["on time"], "ex": "The train is punctual, so we should be at the platform by eight."}, {"w": "cooperative", "pos": "adj.", "deck": 1, "def": "Willing to work with others and to do your share.", "syn": ["helpful"], "ex": "The class was cooperative, and we finished the poster in an hour."}, {"w": "frank", "pos": "adj.", "deck": 1, "def": "Saying exactly what you think, honestly and directly.", "syn": ["open"], "ex": "To be frank, I don't think this plan will work."}, {"w": "humble", "pos": "adj.", "deck": 1, "def": "Not thinking you are better than other people; not bragging.", "syn": ["modest"], "ex": "He won the prize but stayed humble about it."}, {"w": "persistent", "pos": "adj.", "deck": 1, "def": "Keeping on until you reach the goal, even when it gets hard.", "syn": ["stick to the goal"], "ex": "She was persistent and asked three times until she got an answer."}, {"w": "deceitful", "pos": "adj.", "deck": 1, "def": "Lying or tricking people to get what you want.", "syn": ["tricky", "dishonest"], "ex": "A deceitful friend tells you one thing and does another."}, {"w": "resentful", "pos": "adj.", "deck": 1, "def": "Still upset about something unfair, and holding on to it.", "syn": ["upset"], "ex": "He stayed resentful for weeks after losing his spot on the team."}, {"w": "cocky", "pos": "adj.", "deck": 1, "def": "Too sure of yourself, in a way that annoys other people.", "syn": ["arrogant", "smug", "over-confident"], "ex": "He was cocky before the match and lost in ten minutes."}, {"w": "catty", "pos": "adj.", "deck": 1, "def": "Saying unkind, sneaky things about other people, often behind their backs.", "syn": ["malicious", "spiteful"], "ex": "The catty comment about her dress made the room go quiet."}, {"w": "childish", "pos": "adj.", "deck": 1, "def": "Behaving like a child when you are old enough to know better.", "syn": ["immature"], "ex": "It was childish to hide his shoes because you were angry."}, {"w": "discreet", "pos": "adj.", "deck": 1, "def": "Careful about what you say, so private things stay private.", "syn": ["careful in one's speech"], "ex": "Be discreet about the surprise; don't tell anyone at school."}, {"w": "sympathetic", "pos": "adj.", "deck": 1, "def": "Able to feel what other people are going through, and wanting to help.", "syn": ["to feel for people", "compassionate"], "ex": "She was sympathetic when I told her about the exam, and she sat with me."}];
+
 /* WordQuest — vocabulary game built from Mohamed's English worksheets. */
 (function () {
   'use strict';
 
   const DECKS = [
-    { id: 1, name: 'Types of Women', emoji: '👩', c: '#ff6b9d' },
-    { id: 2, name: 'Personality Adjectives', emoji: '⭐', c: '#3ddbaa' },
-    { id: 3, name: 'Types of Men', emoji: '👨', c: '#ffb84d' }
+    { id: 1, name: 'Describing Character', emoji: '🎭', c: '#a78bfa' }
   ];
+  /* Topic 1, part A of his notes: the five types, kept as study cards. */
+  const CHARACTERS = [
+    { name: 'Mr. Narcissist', emoji: '🪞', text: 'He is completely self-centered. He likes to be the leader and everyone follows his rules. He is arrogant.' },
+    { name: 'Mr. Bad boy', emoji: '🏍', text: "He is bold, reckless and dreamy. Don't get into a relationship with him thinking you can change him. Actually, you can't." },
+    { name: 'Mr. Intelligent', emoji: '🧠', text: 'He is obviously totally smart. He can convince you with his emotional intelligence or his thoughts, since he knows how to build an intellectual conversation.' },
+    { name: 'Mr. Yes man', emoji: '🫡', text: 'He will agree with anything you say or just suggest. He has low self-esteem and no sense of self-confidence.' },
+    { name: 'Mr. Tamer Ashour', emoji: '🎤', text: 'He exaggerates anything. He has a compulsive need to be in the center of attention, and he blames circumstances and all the people around him.' }
+  ];
+  const TEST_LEN = Math.min(30, WORDS.length);
   const KEY = 'wordquest.v1';
   const MASTER = 3;
 
@@ -1030,7 +316,7 @@ const WORDS = [
     'perfect': '💯 Perfect 10',
     'combo10': '🔥 10 in a row',
     'matcher': '🧩 Match master',
-    'test-pass': '🏅 24+ on the test',
+    'test-pass': '🏅 85%+ on the test',
     'half-mastered': '📚 Half the words mastered',
     'all-mastered': '👑 Every word mastered'
   };
@@ -1126,7 +412,14 @@ const WORDS = [
     header();
     $('st-mastered').textContent = masteredCount() + '/' + WORDS.length;
     $('st-level').textContent = level();
-    $('st-best').textContent = st.bestTest ? Math.round(st.bestTest / 30 * 100) + '%' : '—';
+    $('st-best').textContent = st.bestTest ? Math.round(st.bestTest / TEST_LEN * 100) + '%' : '—';
+    $('test-h').textContent = '📝 The ' + TEST_LEN + '-question test';
+    $('test-p').textContent = TEST_LEN + ' multiple-choice questions on all the words, mixed. Find out what actually stuck.';
+
+    $('chars').innerHTML = CHARACTERS.map(function (c) {
+      return '<div class="charcard"><div class="cn"><span class="em">' + c.emoji + '</span>' + esc(c.name) + '</div>' +
+        '<div class="cd">' + esc(c.text) + '</div></div>';
+    }).join('');
 
     $('decks').innerHTML = DECKS.map(function (d) {
       const list = wordsOf(d.id), m = masteredCount(list), pct = Math.round(m / list.length * 100);
@@ -1243,7 +536,7 @@ const WORDS = [
   window.startQuiz = startQuiz;
 
   function startTest() {
-    const list = buildQuestions(WORDS, 30, 20260112);
+    const list = buildQuestions(WORDS, TEST_LEN, 20260112);
     round = { list: list, i: 0, correct: 0, combo: 0, bestCombo: 0, xp0: st.xp, mode: 'test' };
     touchDay();
     renderQuestion();
@@ -1336,7 +629,7 @@ const WORDS = [
     if (round.bestCombo >= 10) { if (award('combo10')) earned.push('combo10'); }
     if (round.mode === 'test') {
       if (score > st.bestTest) { st.bestTest = score; save(); }
-      if (score >= 24) { if (award('test-pass')) earned.push('test-pass'); }
+      if (pct >= 85) { if (award('test-pass')) earned.push('test-pass'); }
     }
     if (masteredCount() >= Math.ceil(WORDS.length / 2)) { if (award('half-mastered')) earned.push('half-mastered'); }
     if (masteredCount() === WORDS.length) { if (award('all-mastered')) earned.push('all-mastered'); }
