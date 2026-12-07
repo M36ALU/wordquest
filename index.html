@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>WordQuest | Describing Character</title>
-<meta name="description" content="A word game built from Mohamed's notes, topic 1: describing character. The five types and 23 words with synonyms. Study, quiz, match and take the test.">
+<title>WordQuest | English Vocab Game</title>
+<meta name="description" content="A word game built from Mohamed's notes: describing character with 23 words, 20 more words about death and memory, plus study cards for the types of women and five pieces of advice. Study, quiz, match and take the test.">
 <meta name="theme-color" content="#101827">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎯</text></svg>">
 <style>
@@ -174,15 +174,21 @@ p.sub{color:var(--dim);margin:0 0 18px;font-size:14.5px}
   padding:15px 16px;font-weight:800;font-size:15.5px}
 .charsec summary::-webkit-details-marker{display:none}
 .charsec summary .arw{margin-left:auto;color:var(--dim);font-size:11px}
+.charsec summary .topicname{color:var(--dim);font-weight:700;font-size:13px}
 .charsec summary .arw:after{content:"▼"}
 .charsec[open] summary .arw:after{content:"▲"}
-.charsec #chars{padding:0 14px 6px}
+.charsec .chars{padding:0 14px 6px}
+.charsec .topicq{padding:0 16px 12px;color:var(--dim);font-size:13px;font-weight:700;line-height:1.35}
 .charcard{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:13px 15px;
   margin-bottom:10px;position:relative;overflow:hidden}
 .charcard:before{content:"";position:absolute;inset:0 auto 0 0;width:5px;background:var(--violet)}
 .charcard .cn{display:flex;align-items:center;gap:8px;font-weight:850;font-size:16px;margin-bottom:5px}
 .charcard .cn .em{font-size:19px}
 .charcard .cd{font-size:14px;color:#dbe4f5}
+.ar{font-family:"Noto Naskh Arabic","Noto Sans Arabic","Geeza Pro","Segoe UI",Tahoma,"Arial Unicode MS",sans-serif;
+  direction:rtl;unicode-bidi:isolate;text-align:right;line-height:1.8}
+.fc-back .ar{font-size:16px;color:#cfd8ea;margin-top:6px}
+.wcard .ar{font-size:15px;color:#cdd8ec;margin:2px 0 6px}
 @media (max-width:380px){ .qtext{font-size:17px} .fc-word{font-size:28px} }
 </style>
 </head>
@@ -201,7 +207,7 @@ p.sub{color:var(--dim);margin:0 0 18px;font-size:14.5px}
   <!-- HOME -->
   <section id="s-home" class="screen on">
     <h1>Beat the word game 🎯</h1>
-    <p class="sub">Topic 1: describing character. The five types and every word you wrote for them. Study a deck, then win it.</p>
+    <p class="sub">Three topics so far. Two word decks to play, plus the types and the advice to read.</p>
 
     <div class="stats">
       <div class="stat"><b id="st-mastered">0</b><span>Mastered</span></div>
@@ -209,12 +215,7 @@ p.sub{color:var(--dim);margin:0 0 18px;font-size:14.5px}
       <div class="stat"><b id="st-best">0%</b><span>Best test</span></div>
     </div>
 
-    <details class="charsec" id="charsec">
-      <summary><span>🎭</span> The five types <span class="arw"></span></summary>
-      <div id="chars"></div>
-    </details>
-
-    <div id="decks"></div>
+    <div id="topics"></div>
 
     <div class="testcard">
       <h3 id="test-h">📝 The test</h3>
@@ -226,7 +227,7 @@ p.sub{color:var(--dim);margin:0 0 18px;font-size:14.5px}
       <button class="btn alt" onclick="openList()">📖 Word list</button>
       <button class="btn alt" onclick="resetProgress()">♻️ Reset progress</button>
     </div>
-    <div class="foot">Built from your notes · topic 1 · progress saved on this device</div>
+    <div class="foot">Built from your notes · topics 1 to 3 · progress saved on this device</div>
   </section>
 
   <!-- QUIZ / TEST -->
@@ -288,23 +289,42 @@ p.sub{color:var(--dim);margin:0 0 18px;font-size:14.5px}
 <div class="toast" id="toast"></div>
 
 <script>
-const WORDS = [{"w": "resourceful", "pos": "adj.", "deck": 1, "def": "Good at finding clever ways to get things done, even with few tools.", "syn": ["artful"], "ex": "She was resourceful enough to fix the fan with a hairpin and some tape."}, {"w": "reckless", "pos": "adj.", "deck": 1, "def": "Acting without thinking about the danger or the result.", "syn": ["careless"], "ex": "It was reckless to ride that bike down the stairs."}, {"w": "rational", "pos": "adj.", "deck": 1, "def": "Thinking clearly and deciding with reason, not with feelings.", "syn": ["logical"], "ex": "He stayed rational and compared the prices before buying."}, {"w": "reliable", "pos": "adj.", "deck": 1, "def": "Someone you can trust to do what they promised, every time.", "syn": ["trusted", "loyal"], "ex": "She is the most reliable teammate we have; she never misses a deadline."}, {"w": "realistic", "pos": "adj.", "deck": 1, "def": "Seeing things as they really are, without dreaming or exaggerating.", "syn": ["factual"], "ex": "Let's be realistic: we can't finish the whole project tonight."}, {"w": "energetic", "pos": "adj.", "deck": 1, "def": "Full of energy; moving and doing things all the time.", "syn": ["active"], "ex": "My little cousin is so energetic that he never sits down."}, {"w": "judgemental", "pos": "adj.", "deck": 1, "def": "Quick to judge other people and point out their faults.", "syn": ["critical"], "ex": "She is judgemental about what people wear, so I don't ask for her opinion."}, {"w": "argumentative", "pos": "adj.", "deck": 1, "def": "Liking to argue, and turning small things into a fight.", "syn": ["polemic", "combative"], "ex": "He gets argumentative whenever we talk about football."}, {"w": "spoiled", "pos": "adj.", "deck": 1, "def": "Used to getting everything you want, and expecting it from everyone.", "syn": ["pamper", "bratty"], "ex": "The spoiled kid screamed until his mother bought him the toy."}, {"w": "easygoing", "pos": "adj.", "deck": 1, "def": "Relaxed and not easily upset; happy to go along with the plan.", "syn": ["flexible", "laid-back"], "ex": "Our teacher is easygoing, so we can ask her anything."}, {"w": "outgoing", "pos": "adj.", "deck": 1, "def": "Friendly and comfortable talking to people you have just met.", "syn": ["sociable"], "ex": "He is outgoing, so he made five friends on the first day."}, {"w": "punctual", "pos": "adj.", "deck": 1, "def": "Always arriving and finishing at the agreed time.", "syn": ["on time"], "ex": "The train is punctual, so we should be at the platform by eight."}, {"w": "cooperative", "pos": "adj.", "deck": 1, "def": "Willing to work with others and to do your share.", "syn": ["helpful"], "ex": "The class was cooperative, and we finished the poster in an hour."}, {"w": "frank", "pos": "adj.", "deck": 1, "def": "Saying exactly what you think, honestly and directly.", "syn": ["open"], "ex": "To be frank, I don't think this plan will work."}, {"w": "humble", "pos": "adj.", "deck": 1, "def": "Not thinking you are better than other people; not bragging.", "syn": ["modest"], "ex": "He won the prize but stayed humble about it."}, {"w": "persistent", "pos": "adj.", "deck": 1, "def": "Keeping on until you reach the goal, even when it gets hard.", "syn": ["stick to the goal"], "ex": "She was persistent and asked three times until she got an answer."}, {"w": "deceitful", "pos": "adj.", "deck": 1, "def": "Lying or tricking people to get what you want.", "syn": ["tricky", "dishonest"], "ex": "A deceitful friend tells you one thing and does another."}, {"w": "resentful", "pos": "adj.", "deck": 1, "def": "Still upset about something unfair, and holding on to it.", "syn": ["upset"], "ex": "He stayed resentful for weeks after losing his spot on the team."}, {"w": "cocky", "pos": "adj.", "deck": 1, "def": "Too sure of yourself, in a way that annoys other people.", "syn": ["arrogant", "smug", "over-confident"], "ex": "He was cocky before the match and lost in ten minutes."}, {"w": "catty", "pos": "adj.", "deck": 1, "def": "Saying unkind, sneaky things about other people, often behind their backs.", "syn": ["malicious", "spiteful"], "ex": "The catty comment about her dress made the room go quiet."}, {"w": "childish", "pos": "adj.", "deck": 1, "def": "Behaving like a child when you are old enough to know better.", "syn": ["immature"], "ex": "It was childish to hide his shoes because you were angry."}, {"w": "discreet", "pos": "adj.", "deck": 1, "def": "Careful about what you say, so private things stay private.", "syn": ["careful in one's speech"], "ex": "Be discreet about the surprise; don't tell anyone at school."}, {"w": "sympathetic", "pos": "adj.", "deck": 1, "def": "Able to feel what other people are going through, and wanting to help.", "syn": ["to feel for people", "compassionate"], "ex": "She was sympathetic when I told her about the exam, and she sat with me."}];
+const WORDS = [{"w": "resourceful", "pos": "adj.", "deck": 1, "def": "Good at finding clever ways to get things done, even with few tools.", "syn": ["artful"], "ex": "She was resourceful enough to fix the fan with a hairpin and some tape."}, {"w": "reckless", "pos": "adj.", "deck": 1, "def": "Acting without thinking about the danger or the result.", "syn": ["careless"], "ex": "It was reckless to ride that bike down the stairs."}, {"w": "rational", "pos": "adj.", "deck": 1, "def": "Thinking clearly and deciding with reason, not with feelings.", "syn": ["logical"], "ex": "He stayed rational and compared the prices before buying."}, {"w": "reliable", "pos": "adj.", "deck": 1, "def": "Someone you can trust to do what they promised, every time.", "syn": ["trusted", "loyal"], "ex": "She is the most reliable teammate we have; she never misses a deadline."}, {"w": "realistic", "pos": "adj.", "deck": 1, "def": "Seeing things as they really are, without dreaming or exaggerating.", "syn": ["factual"], "ex": "Let's be realistic: we can't finish the whole project tonight."}, {"w": "energetic", "pos": "adj.", "deck": 1, "def": "Full of energy; moving and doing things all the time.", "syn": ["active"], "ex": "My little cousin is so energetic that he never sits down."}, {"w": "judgemental", "pos": "adj.", "deck": 1, "def": "Quick to judge other people and point out their faults.", "syn": ["critical"], "ex": "She is judgemental about what people wear, so I don't ask for her opinion."}, {"w": "argumentative", "pos": "adj.", "deck": 1, "def": "Liking to argue, and turning small things into a fight.", "syn": ["polemic", "combative"], "ex": "He gets argumentative whenever we talk about football."}, {"w": "spoiled", "pos": "adj.", "deck": 1, "def": "Used to getting everything you want, and expecting it from everyone.", "syn": ["pamper", "bratty"], "ex": "The spoiled kid screamed until his mother bought him the toy."}, {"w": "easygoing", "pos": "adj.", "deck": 1, "def": "Relaxed and not easily upset; happy to go along with the plan.", "syn": ["flexible", "laid-back"], "ex": "Our teacher is easygoing, so we can ask her anything."}, {"w": "outgoing", "pos": "adj.", "deck": 1, "def": "Friendly and comfortable talking to people you have just met.", "syn": ["sociable"], "ex": "He is outgoing, so he made five friends on the first day."}, {"w": "punctual", "pos": "adj.", "deck": 1, "def": "Always arriving and finishing at the agreed time.", "syn": ["on time"], "ex": "The train is punctual, so we should be at the platform by eight."}, {"w": "cooperative", "pos": "adj.", "deck": 1, "def": "Willing to work with others and to do your share.", "syn": ["helpful"], "ex": "The class was cooperative, and we finished the poster in an hour."}, {"w": "frank", "pos": "adj.", "deck": 1, "def": "Saying exactly what you think, honestly and directly.", "syn": ["open"], "ex": "To be frank, I don't think this plan will work."}, {"w": "humble", "pos": "adj.", "deck": 1, "def": "Not thinking you are better than other people; not bragging.", "syn": ["modest"], "ex": "He won the prize but stayed humble about it."}, {"w": "persistent", "pos": "adj.", "deck": 1, "def": "Keeping on until you reach the goal, even when it gets hard.", "syn": ["stick to the goal"], "ex": "She was persistent and asked three times until she got an answer."}, {"w": "deceitful", "pos": "adj.", "deck": 1, "def": "Lying or tricking people to get what you want.", "syn": ["tricky", "dishonest"], "ex": "A deceitful friend tells you one thing and does another."}, {"w": "resentful", "pos": "adj.", "deck": 1, "def": "Still upset about something unfair, and holding on to it.", "syn": ["upset"], "ex": "He stayed resentful for weeks after losing his spot on the team."}, {"w": "cocky", "pos": "adj.", "deck": 1, "def": "Too sure of yourself, in a way that annoys other people.", "syn": ["arrogant", "smug", "over-confident"], "ex": "He was cocky before the match and lost in ten minutes."}, {"w": "catty", "pos": "adj.", "deck": 1, "def": "Saying unkind, sneaky things about other people, often behind their backs.", "syn": ["malicious", "spiteful"], "ex": "The catty comment about her dress made the room go quiet."}, {"w": "childish", "pos": "adj.", "deck": 1, "def": "Behaving like a child when you are old enough to know better.", "syn": ["immature"], "ex": "It was childish to hide his shoes because you were angry."}, {"w": "discreet", "pos": "adj.", "deck": 1, "def": "Careful about what you say, so private things stay private.", "syn": ["careful in one's speech"], "ex": "Be discreet about the surprise; don't tell anyone at school."}, {"w": "sympathetic", "pos": "adj.", "deck": 1, "def": "Able to feel what other people are going through, and wanting to help.", "syn": ["to feel for people", "compassionate"], "ex": "She was sympathetic when I told her about the exam, and she sat with me."}, {"w": "martyr", "pos": "n.", "deck": 3, "def": "Someone who suffers or dies for a belief, or who gives up a lot for other people.", "syn": ["Victim", "Hero", "Sacrificial person"], "ex": "He became a martyr for the cause and never asked for anything back.", "ar": "شهيد"}, {"w": "funeral", "pos": "n.", "deck": 3, "def": "The ceremony held when someone is buried or cremated.", "syn": ["Burial", "Ceremony", "Service"], "ex": "The whole village came to the funeral to say goodbye to the old teacher.", "ar": "جنازة"}, {"w": "remarkable", "pos": "adj.", "deck": 3, "def": "So unusual or so good that people notice it and talk about it.", "syn": ["Extraordinary", "Outstanding", "Exceptional"], "ex": "She did a remarkable job of keeping the family together that year.", "ar": "مميز / جدير بالملاحظة"}, {"w": "trauma", "pos": "n.", "deck": 3, "def": "Deep emotional pain left by something terrible that happened to you.", "syn": ["Shock", "Distress", "Emotional injury"], "ex": "He still carries the trauma of that accident years later.", "ar": "صدمة نفسية"}, {"w": "survive", "pos": "v.", "deck": 3, "def": "To stay alive through danger, illness or a hard time.", "syn": ["Endure", "Persist", "Outlast"], "ex": "Some plants survive the desert heat by storing water in their leaves.", "ar": "ينجو / يبقى على قيد الحياة"}, {"w": "grief", "pos": "n.", "deck": 3, "def": "The deep sadness you feel when someone you love dies.", "syn": ["Sorrow", "Sadness", "Anguish"], "ex": "Her grief was quiet, but it lasted for years.", "ar": "حزن عميق"}, {"w": "grave", "pos": "n.", "deck": 3, "def": "The place in the ground where a dead person is buried.", "syn": ["Tomb", "Burial place", "Sepulchre"], "ex": "They put fresh flowers on his grave every Friday.", "ar": "قبر"}, {"w": "despair", "pos": "n.", "deck": 3, "def": "The feeling that nothing will ever get better.", "syn": ["Hopelessness", "Dejection", "Misery"], "ex": "After the third rejection letter, he sank into despair.", "ar": "يأس / فقدان الأمل"}, {"w": "opportunistic", "pos": "adj.", "deck": 3, "def": "Using other people's problems to get something for yourself.", "syn": ["Exploitative", "Self-serving", "Calculating"], "ex": "It was opportunistic to sell umbrellas at triple the price during the storm.", "ar": "انتهازي"}, {"w": "faithful", "pos": "adj.", "deck": 3, "def": "Always loyal to a person, a promise or a belief.", "syn": ["Loyal", "Devoted", "Trustworthy"], "ex": "He stayed faithful to his promise even when it cost him money.", "ar": "مخلص / وفيّ"}, {"w": "disaster", "pos": "n.", "deck": 3, "def": "An event that causes great damage or suffering.", "syn": ["Catastrophe", "Calamity", "Tragedy"], "ex": "The flood was a disaster for the farmers along the river.", "ar": "كارثة"}, {"w": "compensate", "pos": "v.", "deck": 3, "def": "To give something back for a loss or a wrong, or to balance it out.", "syn": ["Make up for", "Reimburse", "Repay"], "ex": "The airline had to compensate the passengers for the delay.", "ar": "يعوّض"}, {"w": "decisive", "pos": "adj.", "deck": 3, "def": "Able to make a decision quickly and then stick to it.", "syn": ["Determined", "Resolute", "Firm"], "ex": "She was decisive: she chose the plan and never looked back.", "ar": "حاسم"}, {"w": "diligent", "pos": "adj.", "deck": 3, "def": "Working hard and carefully, without needing to be watched.", "syn": ["Hardworking", "Industrious", "Conscientious"], "ex": "A diligent student checks his answers twice before handing in the paper.", "ar": "مجتهد / دؤوب"}, {"w": "apathetic", "pos": "adj.", "deck": 3, "def": "Not caring about something that should matter.", "syn": ["Indifferent", "Unconcerned", "Uninterested"], "ex": "The crowd was apathetic and barely clapped at the end.", "ar": "غير مبالٍ"}, {"w": "superficial", "pos": "adj.", "deck": 3, "def": "Only on the surface, not deep or serious.", "syn": ["Shallow", "Skin-deep", "External"], "ex": "Their friendship was superficial, all jokes and no real talk.", "ar": "سطحي"}, {"w": "vengeful", "pos": "adj.", "deck": 3, "def": "Wanting to hurt someone who hurt you.", "syn": ["Vindictive", "Revengeful", "Spiteful"], "ex": "He was vengeful for years after the argument and never spoke to her again.", "ar": "انتقامي"}, {"w": "unpredictable", "pos": "adj.", "deck": 3, "def": "Changing so much that you cannot guess what will happen next.", "syn": ["Erratic", "Uncertain", "Inconsistent"], "ex": "The weather here is unpredictable, so carry an umbrella.", "ar": "لا يمكن التنبؤ به"}, {"w": "weak-willed", "pos": "adj.", "deck": 3, "def": "Unable to stick to a decision because other people can push you around.", "syn": ["Spineless", "Easily influenced", "Feeble-minded"], "ex": "He was weak-willed and said yes to every request, then complained about it.", "ar": "ضعيف الإرادة"}, {"w": "passionate", "pos": "adj.", "deck": 3, "def": "Caring about something with strong feeling and energy.", "syn": ["Enthusiastic", "Zealous", "Devoted"], "ex": "She is passionate about teaching and talks about her students all evening.", "ar": "شغوف / متحمس"}];
 
 /* WordQuest — vocabulary game built from Mohamed's English worksheets. */
 (function () {
   'use strict';
 
   const DECKS = [
-    { id: 1, name: 'Describing Character', emoji: '🎭', c: '#a78bfa' }
+    { id: 1, name: 'Describing Character', emoji: '🎭', c: '#a78bfa', cards: 'The five types' },
+    { id: 2, name: 'Types of Women', emoji: '👩', c: '#ff6b9d', cards: 'The five types' },
+    { id: 3, name: 'Before We Die', emoji: '🕯️', c: '#ffb84d', cards: 'Five pieces of advice',
+      q: 'How to be memorable after your death?' }
   ];
-  /* Topic 1, part A of his notes: the five types, kept as study cards. */
-  const CHARACTERS = [
-    { name: 'Mr. Narcissist', emoji: '🪞', text: 'He is completely self-centered. He likes to be the leader and everyone follows his rules. He is arrogant.' },
-    { name: 'Mr. Bad boy', emoji: '🏍', text: "He is bold, reckless and dreamy. Don't get into a relationship with him thinking you can change him. Actually, you can't." },
-    { name: 'Mr. Intelligent', emoji: '🧠', text: 'He is obviously totally smart. He can convince you with his emotional intelligence or his thoughts, since he knows how to build an intellectual conversation.' },
-    { name: 'Mr. Yes man', emoji: '🫡', text: 'He will agree with anything you say or just suggest. He has low self-esteem and no sense of self-confidence.' },
-    { name: 'Mr. Tamer Ashour', emoji: '🎤', text: 'He exaggerates anything. He has a compulsive need to be in the center of attention, and he blames circumstances and all the people around him.' }
-  ];
+  /* Part A of each topic: the five types, kept as study cards. */
+  const CHARACTERS = {
+    1: [
+      { name: 'Mr. Narcissist', emoji: '🪞', text: 'He is completely self-centered. He likes to be the leader and everyone follows his rules. He is arrogant.' },
+      { name: 'Mr. Bad boy', emoji: '🏍', text: "He is bold, reckless and dreamy. Don't get into a relationship with him thinking you can change him. Actually, you can't." },
+      { name: 'Mr. Intelligent', emoji: '🧠', text: 'He is obviously totally smart. He can convince you with his emotional intelligence or his thoughts, since he knows how to build an intellectual conversation.' },
+      { name: 'Mr. Yes man', emoji: '🫡', text: 'He will agree with anything you say or just suggest. He has low self-esteem and no sense of self-confidence.' },
+      { name: 'Mr. Tamer Ashour', emoji: '🎤', text: 'He exaggerates anything. He has a compulsive need to be in the center of attention, and he blames circumstances and all the people around him.' }
+    ],
+    2: [
+      { name: 'Miss Mama', emoji: '🍼', text: 'She is the sweetest person you will meet. She is so kind, and she loves taking care of her children and her husband.' },
+      { name: 'Ms. Snoop', emoji: '🕵️', text: 'She has trust issues and is suspicious. She will check your phone or smell your clothes to make sure. She is often jealous and will snoop all over you.' },
+      { name: 'Ms. Boss lady', emoji: '💼', text: 'She wants to be the boss of everything.' },
+      { name: 'Ms. Tomboy', emoji: '🛹', text: "It is very easy to get along with this girl. She is very simple and doesn't ask for much. She probably bites her nails." },
+      { name: 'Ms. Drama Queen', emoji: '😭', text: 'She was born to cry. She is soft and cries about anything. Every little thing makes her cry. Her ideal gift would be a bunch of tissues.' }
+    ],
+    3: [
+      { name: "Don't be scared to give", emoji: '💐', text: 'Buy your mother flowers on a random day, treat your friend to a coffee, give and don\'t expect to receive anything in return.' },
+      { name: 'If you say it, do it', emoji: '✅', text: 'Flaky people are the worst. They say something and eventually mean another, making them unreliable. Stick to your word, make your actions match your words.' },
+      { name: 'The golden rule', emoji: '🧸', text: 'Remember the golden rule we all learn in kindergarten: treat others the way you would like to be treated.' },
+      { name: 'Compliment others', emoji: '👏', text: 'Do something good to someone or admire them, show gratitude and appreciation.' },
+      { name: 'Stop living life with your phone', emoji: '📵', text: 'Without your phone you will interact with people and improve relationships.' }
+    ]
+  };
   const TEST_LEN = Math.min(30, WORDS.length);
   const KEY = 'wordquest.v1';
   const MASTER = 3;
@@ -322,7 +342,7 @@ const WORDS = [{"w": "resourceful", "pos": "adj.", "deck": 1, "def": "Good at fi
   };
 
   /* ---------- state ---------- */
-  const DEFAULT = { xp: 0, mastery: {}, days: [], badges: [], bestTest: 0, answered: 0, correct: 0 };
+  const DEFAULT = { xp: 0, mastery: {}, days: [], badges: [], bestTestPct: 0, answered: 0, correct: 0 };
   let st;
   try { st = Object.assign({}, DEFAULT, JSON.parse(localStorage.getItem(KEY) || '{}')); }
   catch (e) { st = Object.assign({}, DEFAULT); }
@@ -412,27 +432,49 @@ const WORDS = [{"w": "resourceful", "pos": "adj.", "deck": 1, "def": "Good at fi
     header();
     $('st-mastered').textContent = masteredCount() + '/' + WORDS.length;
     $('st-level').textContent = level();
-    $('st-best').textContent = st.bestTest ? Math.round(st.bestTest / TEST_LEN * 100) + '%' : '—';
+    $('st-best').textContent = st.bestTestPct ? st.bestTestPct + '%' : '—';
     $('test-h').textContent = '📝 The ' + TEST_LEN + '-question test';
-    $('test-p').textContent = TEST_LEN + ' multiple-choice questions on all the words, mixed. Find out what actually stuck.';
+    $('test-p').textContent = TEST_LEN + ' multiple-choice questions drawn from all ' + WORDS.length + ' words, mixed. Find out what actually stuck.';
 
-    $('chars').innerHTML = CHARACTERS.map(function (c) {
-      return '<div class="charcard"><div class="cn"><span class="em">' + c.emoji + '</span>' + esc(c.name) + '</div>' +
-        '<div class="cd">' + esc(c.text) + '</div></div>';
-    }).join('');
+    $('topics').innerHTML = DECKS.map(function (d) {
+      const list = wordsOf(d.id), m = masteredCount(list);
+      const pct = list.length ? Math.round(m / list.length * 100) : 0;
+      const chars = CHARACTERS[d.id] || [];
 
-    $('decks').innerHTML = DECKS.map(function (d) {
-      const list = wordsOf(d.id), m = masteredCount(list), pct = Math.round(m / list.length * 100);
-      return '<div class="deck" style="--c:' + d.c + '">' +
+      const charsHtml = chars.length
+        ? '<details class="charsec">' +
+            '<summary><span>' + d.emoji + '</span> ' + esc(d.cards || 'The five types') + ' ' +
+            '<span class="topicname">' + esc(d.name) + '</span><span class="arw"></span></summary>' +
+            (d.q ? '<div class="topicq">' + esc(d.q) + '</div>' : '') +
+            '<div class="chars">' + chars.map(function (c) {
+              return '<div class="charcard"><div class="cn"><span class="em">' + c.emoji + '</span>' + esc(c.name) + '</div>' +
+                '<div class="cd">' + esc(c.text) + '</div></div>';
+            }).join('') + '</div>' +
+          '</details>'
+        : '';
+
+      const meta = list.length
+        ? list.length + ' words · ' + m + ' mastered'
+        : chars.length + ' types · no words yet';
+
+      const bar = list.length ? '<div class="bar"><i style="width:' + pct + '%"></i></div>' : '';
+
+      const btns = list.length
+        ? '<div class="row">' +
+            '<button class="btn alt" onclick="startFlash(' + d.id + ')">🃏 Study</button>' +
+            '<button class="btn" onclick="startQuiz(' + d.id + ')">🎮 Quiz</button>' +
+            '<button class="btn alt" onclick="startMatch(' + d.id + ')">🧩 Match</button>' +
+          '</div>' +
+          '<div class="row" style="margin-top:10px">' +
+            '<button class="btn alt" onclick="startTest(' + d.id + ')">📝 Test · ' + Math.min(30, list.length) + ' questions</button>' +
+          '</div>'
+        : '';
+
+      return charsHtml +
+        '<div class="deck" style="--c:' + d.c + '">' +
         '<div class="deck-head"><div class="deck-emoji">' + d.emoji + '</div>' +
         '<div><div class="deck-name">' + d.name + '</div>' +
-        '<div class="deck-meta">' + list.length + ' words · ' + m + ' mastered</div></div></div>' +
-        '<div class="bar"><i style="width:' + pct + '%"></i></div>' +
-        '<div class="row">' +
-        '<button class="btn alt" onclick="startFlash(' + d.id + ')">🃏 Study</button>' +
-        '<button class="btn" onclick="startQuiz(' + d.id + ')">🎮 Quiz</button>' +
-        '<button class="btn alt" onclick="startMatch(' + d.id + ')">🧩 Match</button>' +
-        '</div></div>';
+        '<div class="deck-meta">' + meta + '</div></div></div>' + bar + btns + '</div>';
     }).join('');
   }
   window.renderHome = renderHome;
@@ -535,9 +577,11 @@ const WORDS = [{"w": "resourceful", "pos": "adj.", "deck": 1, "def": "Good at fi
   }
   window.startQuiz = startQuiz;
 
-  function startTest() {
-    const list = buildQuestions(WORDS, TEST_LEN, 20260112);
-    round = { list: list, i: 0, correct: 0, combo: 0, bestCombo: 0, xp0: st.xp, mode: 'test' };
+  function startTest(deckId) {
+    const pool = deckId ? wordsOf(deckId) : WORDS;
+    const n = Math.min(30, pool.length);
+    const list = buildQuestions(pool, n, 20260112 + (deckId || 0));
+    round = { list: list, i: 0, correct: 0, combo: 0, bestCombo: 0, xp0: st.xp, mode: 'test', deck: deckId || 0 };
     touchDay();
     renderQuestion();
     go('quiz');
@@ -628,7 +672,7 @@ const WORDS = [{"w": "resourceful", "pos": "adj.", "deck": 1, "def": "Good at fi
     if (round.mode === 'quiz' && score === total) { if (award('perfect')) earned.push('perfect'); }
     if (round.bestCombo >= 10) { if (award('combo10')) earned.push('combo10'); }
     if (round.mode === 'test') {
-      if (score > st.bestTest) { st.bestTest = score; save(); }
+      if (pct > st.bestTestPct) { st.bestTestPct = pct; save(); }
       if (pct >= 85) { if (award('test-pass')) earned.push('test-pass'); }
     }
     if (masteredCount() >= Math.ceil(WORDS.length / 2)) { if (award('half-mastered')) earned.push('half-mastered'); }
@@ -646,7 +690,7 @@ const WORDS = [{"w": "resourceful", "pos": "adj.", "deck": 1, "def": "Good at fi
       '<div class="score">' + score + '<small>/' + total + '</small></div>' +
       '<div class="meta">' + line + '<br>+' + gained + ' XP · accuracy ' + pct + '%</div>' +
       (earned.length ? '<div class="badges">' + earned.map(function (b) { return '<span class="badge">' + BADGES[b] + '</span>'; }).join('') + '</div>' : '') +
-      '<button class="btn" onclick="' + (round.mode === 'test' ? 'startTest()' : 'startQuiz(' + round.list[0].word.deck + ')') + '">Play again</button>' +
+      '<button class="btn" onclick="' + (round.mode === 'test' ? 'startTest(' + (round.deck || '') + ')' : 'startQuiz(' + round.list[0].word.deck + ')') + '">Play again</button>' +
       '<div class="row" style="margin-top:10px"><button class="btn alt" onclick="quitRound()">🏠 Home</button>' +
       '<button class="btn alt" onclick="openList()">📖 Word list</button></div></div>';
 
@@ -677,7 +721,8 @@ const WORDS = [{"w": "resourceful", "pos": "adj.", "deck": 1, "def": "Good at fi
       '<div class="fc-pos">' + esc(w.pos) + '</div>' +
       '<div class="fc-hint">tap the card to see the meaning</div>';
     $('fc-back').innerHTML =
-      '<div><div class="lbl">Meaning</div><div class="def">' + esc(w.def) + '</div></div>' +
+      '<div><div class="lbl">Meaning</div><div class="def">' + esc(w.def) + '</div>' +
+        (w.ar ? '<div class="ar" dir="rtl" lang="ar">' + esc(w.ar) + '</div>' : '') + '</div>' +
       '<div><div class="lbl">Synonyms</div><div class="syn">' + w.syn.map(esc).join(' · ') + '</div></div>' +
       '<div><div class="lbl">In a sentence</div><div class="ex">' + esc(w.ex) + '</div></div>';
   }
@@ -784,7 +829,7 @@ const WORDS = [{"w": "resourceful", "pos": "adj.", "deck": 1, "def": "Good at fi
   window.openList = openList;
 
   function renderFilters() {
-    const items = [{ id: 0, name: 'All', emoji: '🗂' }].concat(DECKS);
+    const items = [{ id: 0, name: 'All', emoji: '🗂' }].concat(DECKS.filter(function (d) { return wordsOf(d.id).length; }));
     $('filters').innerHTML = items.map(function (d) {
       return '<button class="chipf ' + (filterDeck === d.id ? 'on' : '') + '" onclick="setFilter(' + d.id + ')">' +
         d.emoji + ' ' + d.name + '</button>';
@@ -798,7 +843,7 @@ const WORDS = [{"w": "resourceful", "pos": "adj.", "deck": 1, "def": "Good at fi
     const list = WORDS.filter(function (w) {
       if (filterDeck && w.deck !== filterDeck) return false;
       if (!q) return true;
-      return (w.w + ' ' + w.def + ' ' + w.syn.join(' ') + ' ' + w.ex).toLowerCase().indexOf(q) !== -1;
+      return (w.w + ' ' + w.def + ' ' + w.syn.join(' ') + ' ' + w.ex + ' ' + (w.ar || '')).toLowerCase().indexOf(q) !== -1;
     });
     if (!list.length) { $('wlist').innerHTML = '<div class="empty">No word matches that.</div>'; return; }
     $('wlist').innerHTML = list.map(function (w) {
@@ -809,6 +854,7 @@ const WORDS = [{"w": "resourceful", "pos": "adj.", "deck": 1, "def": "Good at fi
         '<span class="mastery">' + pips + '</span>' +
         '<button class="spk" style="margin-left:6px" onclick="speak(' + JSON.stringify(w.w).replace(/"/g, '&quot;') + ')">🔊</button></div>' +
         '<div class="d">' + esc(w.def) + '</div>' +
+        (w.ar ? '<div class="ar" dir="rtl" lang="ar">' + esc(w.ar) + '</div>' : '') +
         '<div class="s">= ' + w.syn.map(esc).join(' · ') + '</div>' +
         '<div class="e">' + esc(w.ex) + '</div></div>';
     }).join('');
